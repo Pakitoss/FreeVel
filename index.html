@@ -15,7 +15,8 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgOTIiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZ2EiIHgxPSIwIiB5MT0iMSIgeDI9IjAiIHkyPSIwIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyYWEzOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4ZmQwZjAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZ2IiIHgxPSIwIiB5MT0iMSIgeDI9IjAiIHkyPSIwIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM0N2I1YWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNiNmRmZjUiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZ28iIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmI3NGQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmMDhjMmUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48Zz48cGF0aCBkPSJNNTQsNzIgUTUwLjEsMzAuNSAxOCw0IFEzMS4xLDQwLjYgNTQsNzJaIiBmaWxsPSJ1cmwoI2dhKSIgb3BhY2l0eT0iLjk1Ii8+PHBhdGggZD0iTTU0LDcyIFE0Mi4wLDM0LjQgNiwxOCBRMjUuOCw0OC43IDU0LDcyWiIgZmlsbD0idXJsKCNnYikiIG9wYWNpdHk9Ii45NSIvPjxwYXRoIGQ9Ik01NCw3MiBRMzcuMSw0MC44IDIsMzYgUTI0LjgsNTguNiA1NCw3MloiIGZpbGw9InVybCgjZ2EpIiBvcGFjaXR5PSIuOTUiLz48cGF0aCBkPSJNNTQsNzIgUTM4LjEsNDguMiAxMCw1NCBRMjkuOSw2OC4yIDU0LDcyWiIgZmlsbD0idXJsKCNnYikiIG9wYWNpdHk9Ii45NSIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjAsMCkgc2NhbGUoLTEsMSkiPjxwYXRoIGQ9Ik01NCw3MiBRNTAuMSwzMC41IDE4LDQgUTMxLjEsNDAuNiA1NCw3MloiIGZpbGw9InVybCgjZ2EpIiBvcGFjaXR5PSIuOTUiLz48cGF0aCBkPSJNNTQsNzIgUTQyLjAsMzQuNCA2LDE4IFEyNS44LDQ4LjcgNTQsNzJaIiBmaWxsPSJ1cmwoI2diKSIgb3BhY2l0eT0iLjk1Ii8+PHBhdGggZD0iTTU0LDcyIFEzNy4xLDQwLjggMiwzNiBRMjQuOCw1OC42IDU0LDcyWiIgZmlsbD0idXJsKCNnYSkiIG9wYWNpdHk9Ii45NSIvPjxwYXRoIGQ9Ik01NCw3MiBRMzguMSw0OC4yIDEwLDU0IFEyOS45LDY4LjIgNTQsNzJaIiBmaWxsPSJ1cmwoI2diKSIgb3BhY2l0eT0iLjk1Ii8+PC9nPjxwYXRoIGQ9Ik0zNCwzOCBRNTIsNTAgNjAsODYgUTY4LDUwIDg2LDM4IFE3MCw0NiA2MCw2MiBRNTAsNDYgMzQsMzhaIiBmaWxsPSJ1cmwoI2dvKSIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iMjIiIHI9IjEwIiBmaWxsPSJ1cmwoI2dvKSIvPjwvc3ZnPg==">
 <meta name="google-site-verification" content="0z1cz5WHd3Pj6ETIvAIINzapBeERWU1OElrAHkQwp2U" />
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@500;600;700;800&display=swap">
+<!-- Fonts are self-hosted: loading them from Google would send visitors' IP addresses to Google before any consent -->
+<link rel="stylesheet" href="fonts/fonts.css">
 <!-- SDK Supabase e Inizializzazione Client -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -342,10 +343,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .fit-src a{color:var(--info)}
 .cookie{position:fixed;left:16px;right:16px;bottom:16px;z-index:50;display:flex;justify-content:center}
 .cookie[hidden]{display:none}
-.cookie-in{max-width:760px;width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 18px 40px -18px #13294b66;padding:16px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.cookie-in{position:relative;max-width:760px;width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 18px 40px -18px #13294b66;padding:16px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .cookie-in p{margin:0;flex:1 1 320px;font-size:14.5px;color:var(--muted)}
 .cookie-in b{color:var(--ink);font-family:var(--f-display)}
 .cookie-b{display:flex;gap:8px}
+.cookie-x{position:absolute;top:6px;right:8px;width:36px;height:36px;border:0;background:none;color:var(--ink);font-size:26px;line-height:1;cursor:pointer;border-radius:8px}
+.cookie-x:hover,.cookie-x:focus-visible{background:var(--field)}
+.cookie-in p{padding-right:28px}
 #cookie-link{color:inherit;text-decoration:underline;margin-left:6px}
 .cookie-in p a{color:var(--teal-ink);font-weight:700;text-decoration:underline}
 /* Accept and Reject look the same: neither choice is pushed (Garante cookie guidelines, 2021) */
@@ -1868,8 +1872,9 @@ a.hero-box:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 
 <div id="cookie-banner" class="cookie" role="dialog" aria-live="polite" aria-labelledby="cookie-h" hidden>
   <div class="cookie-in">
+    <button class="cookie-x" type="button" id="cookie-x" aria-label="Close and keep only technical storage" title="Close and keep only technical storage">&times;</button>
     <p><b id="cookie-h">This site uses cookies</b><br>
-    <span>We use only technical storage needed for the site to work. With your consent we also use Google Analytics cookies to count visits and see which features are used: they stay off until you accept. We never send your name, contacts, flights or wheelchair details. You can change your choice at any time from "Cookie settings" at the bottom of the page.</span>
+    <span>We use only technical storage needed for the site to work. With your consent we also use Google Analytics cookies to count visits and see which features are used: they stay off until you accept. We never send your name, contacts, flights or wheelchair details. Closing this banner with the X keeps only technical storage. You can change your choice at any time from "Cookie settings" at the bottom of the page.</span>
     <a href="privacy.html#cookie" target="_blank" rel="noopener">Cookie policy</a></p>
     <div class="cookie-b"><button class="btn cookie-btn" type="button" id="cookie-no">Reject</button><button class="btn cookie-btn" type="button" id="cookie-yes">Accept</button></div>
   </div>
@@ -1908,15 +1913,19 @@ window.FREEVEL_CONFIG = {
 <script>
 /* ================= ANALYTICS + COOKIE CONSENT =================
    Nothing from Google loads until the visitor presses "Accept". The choice is kept on the device
-   (localStorage "fv-consent") and can be changed from the "Cookie settings" link in the footer.
+   (localStorage "fv-consent", with its date, for 6 months) and can be changed from the "Cookie settings" link in the footer.
    Events never contain names, contacts, flight numbers or wheelchair/health details. */
 (function(){
   var cfg=window.FREEVEL_CONFIG||{},KEY="fv-consent",loaded=false;
   window.dataLayer=window.dataLayer||[];
   function gtag(){dataLayer.push(arguments)}window.gtag=window.gtag||gtag;
   gtag("consent","default",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});
-  function get(){try{return localStorage.getItem(KEY)}catch(e){return null}}
-  function set(v){try{localStorage.setItem(KEY,v)}catch(e){}}
+  /* The choice is stored with its date. After 6 months it expires and the banner asks again (Garante 2021:
+     the request may be repeated after at least 6 months). Old values without a date count as expired. */
+  var MAX_AGE=182*24*3600*1000;
+  function get(){try{var o=JSON.parse(localStorage.getItem(KEY));
+    if(o&&(o.v==="yes"||o.v==="no")&&Date.now()-o.t<MAX_AGE)return o.v}catch(e){}return null}
+  function set(v){try{localStorage.setItem(KEY,JSON.stringify({v:v,t:Date.now()}))}catch(e){}}
   function addScript(src){var s=document.createElement("script");s.async=true;s.src=src;document.head.appendChild(s)}
   function load(){if(loaded||(!cfg.gaId&&!cfg.gtmId))return;loaded=true;
     gtag("consent","update",{analytics_storage:"granted"});
@@ -1947,8 +1956,11 @@ window.FREEVEL_CONFIG = {
     function fromHash(){if(location.hash==="#cookie-settings"){banner(true);try{history.replaceState(null,"",location.pathname)}catch(e){}}}
     fromHash();window.addEventListener("hashchange",fromHash);
     document.getElementById("cookie-yes").onclick=function(){set("yes");banner(false);load()};
-    document.getElementById("cookie-no").onclick=function(){var was=get()==="yes";set("no");banner(false);
-      if(was){gtag("consent","update",{analytics_storage:"denied"});clearGa();location.reload()}};
+    /* "Reject" and the X both keep only technical storage. Any Google Analytics cookie is removed on refusal. */
+    function reject(){var was=loaded;set("no");banner(false);clearGa();
+      if(was){gtag("consent","update",{analytics_storage:"denied"});location.reload()}}
+    document.getElementById("cookie-no").onclick=reject;
+    document.getElementById("cookie-x").onclick=reject;
     document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("#pdf,#c-pdf");
       if(t)FV_track(t.id==="pdf"?"card_pdf_download":"claim_pdf_download")});
   });
@@ -2654,7 +2666,8 @@ var FV_IT = /*DICT*/{
 "{n} to add": "{n} da aggiungere",
 "{p} people · {b} suitcases": "{p} persone · {b} valigie",
 "This site uses cookies": "Questo sito usa i cookie",
-"We use only technical storage needed for the site to work. With your consent we also use Google Analytics cookies to count visits and see which features are used: they stay off until you accept. We never send your name, contacts, flights or wheelchair details. You can change your choice at any time from \"Cookie settings\" at the bottom of the page.": "Usiamo solo strumenti tecnici necessari al funzionamento del sito. Con il tuo consenso usiamo anche i cookie di Google Analytics per contare le visite e capire quali funzioni vengono usate: restano spenti finché non accetti. Non inviamo mai nome, contatti, voli o dati della carrozzina. Puoi cambiare scelta in qualsiasi momento da \"Impostazioni cookie\" in fondo alla pagina.",
+"We use only technical storage needed for the site to work. With your consent we also use Google Analytics cookies to count visits and see which features are used: they stay off until you accept. We never send your name, contacts, flights or wheelchair details. Closing this banner with the X keeps only technical storage. You can change your choice at any time from \"Cookie settings\" at the bottom of the page.": "Usiamo solo strumenti tecnici necessari al funzionamento del sito. Con il tuo consenso usiamo anche i cookie di Google Analytics per contare le visite e capire quali funzioni vengono usate: restano spenti finché non accetti. Non inviamo mai nome, contatti, voli o dati della carrozzina. Chiudendo il banner con la X restano attivi solo gli strumenti tecnici. Puoi cambiare scelta in qualsiasi momento da \"Impostazioni cookie\" in fondo alla pagina.",
+"Close and keep only technical storage": "Chiudi e mantieni solo gli strumenti tecnici",
 "Cookie policy": "Informativa cookie",
 "Privacy & cookie policy": "Privacy e cookie policy",
 "I have read the": "Ho letto",
