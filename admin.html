@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreeVel · Richieste transfer</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--bg:#f8f3ea;--surface:#fffdf8;--ink:#13294b;--muted:#545f78;--line:#ebe3d5;--teal:#1a7068;--ok:#1f7a3a;--warn:#9a5b00;--bad:#b42318;--chip:#efe7d8}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1630;--surface:#122247;--ink:#eaf1f8;--muted:#a3b4cc;--line:#243a66;--teal:#5fcdbf;--ok:#6fd08c;--warn:#f0b54a;--bad:#ff8a80;--chip:#1b2f5c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:2}
+header h1{font-size:18px;margin:0}
+main{max-width:1280px;margin:0 auto;padding:18px 20px 60px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.login{max-width:380px;margin:60px auto}
+label{display:grid;gap:4px;font-weight:600;font-size:13.5px;margin-bottom:10px}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input,select,textarea{border:1.5px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 10px;width:100%}
+textarea{resize:vertical}
+button{border:1.5px solid var(--ink);background:var(--ink);color:var(--surface);border-radius:99px;padding:7px 16px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+.msg{font-size:13.5px;min-height:1.4em;margin:6px 0 0}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.muted{color:var(--muted);font-size:13px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.stat{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 12px;cursor:pointer;font-size:13px}
+.stat b{font-size:16px;margin-right:4px}
+.stat[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:14px}
+.filters label{margin:0}
+.layout{display:grid;grid-template-columns:minmax(320px,1fr) 1.3fr;gap:16px;align-items:start}
+.list{display:grid;gap:8px;max-height:calc(100vh - 230px);overflow:auto;padding-right:4px}
+.row{display:grid;gap:3px;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:400;cursor:pointer}
+.row[aria-current="true"]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.row .top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;background:var(--chip);white-space:nowrap}
+.pill.sent{background:var(--teal);color:var(--surface)}
+.pill.searching,.pill.options{color:var(--warn)}
+.pill.booked{color:var(--ok)}
+.pill.unavailable,.pill.cancelled{color:var(--muted)}
+.detail{position:sticky;top:76px}
+.detail h2{margin:0 0 4px;font-size:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.leg{border-left:3px solid var(--teal);padding:4px 10px;margin:8px 0}
+dl{display:grid;grid-template-columns:140px 1fr;gap:4px 12px;margin:10px 0}
+dt{color:var(--muted);font-size:13px}dd{margin:0;word-break:break-word}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+a{color:var(--teal)}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.detail{position:static}.list{max-height:none}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header>
+  <h1>FreeVel · Richieste transfer</h1>
+  <div class="actions" id="who" hidden>
+    <span class="muted" id="who-mail"></span>
+    <button class="ghost" id="btn-csv" type="button">Esporta CSV</button>
+    <button class="ghost" id="btn-reload" type="button">Aggiorna</button>
+    <button class="ghost" id="btn-out" type="button">Esci</button>
+  </div>
+</header>
+<main>
+  <section id="v-login" class="card login" hidden>
+    <h2 style="margin-top:0">Accesso team</h2>
+    <p class="muted">Usa lo stesso account del sito FreeVel. Solo gli account abilitati come admin vedono le richieste.</p>
+    <form id="f-login">
+      <label>Email<input id="l-mail" type="email" autocomplete="username" required></label>
+      <label>Password<input id="l-pass" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Entra</button>
+      <p class="msg" id="l-msg" role="status"></p>
+    </form>
+  </section>
+
+  <section id="v-denied" class="card login" hidden>
+    <h2 style="margin-top:0">Accesso non consentito</h2>
+    <p>Questo account non è abilitato al pannello. Se pensi sia un errore, aggiungilo alla tabella <span class="mono">private.admins</span> da Supabase.</p>
+    <button class="ghost" type="button" data-out>Esci</button>
+  </section>
+
+  <section id="v-app" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="filters">
+      <label>Cerca<input id="q" type="search" placeholder="Codice, nome, contatto, aeroporto, indirizzo…"></label>
+      <label>Viaggio dal<input id="d-from" type="date"></label>
+      <label>al<input id="d-to" type="date"></label>
+      <label>Ordina<select id="sort"><option value="created">Ricevute (più recenti)</option><option value="travel">Data viaggio (più vicina)</option></select></label>
+    </div>
+    <div class="layout">
+      <div class="list" id="list" aria-label="Richieste"></div>
+      <div class="card detail" id="detail"><p class="muted">Seleziona una richiesta per vedere i dettagli.</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var SUPABASE_URL='https://jbyyrkzheykgfwkdfcuy.supabase.co';
+var SUPABASE_ANON_KEY='sb_publishable_wSr4GS-PhUb1MbVZZPGv8g_tNSVg-fj';
+var sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+
+var ST=[["sent","Nuova"],["searching","In lavorazione"],["options","Opzione inviata"],["booked","Confermata"],["unavailable","Non disponibile"],["cancelled","Annullata"]];
+var STL={};ST.forEach(function(s){STL[s[0]]=s[1]});
+var WAY={phone:"Telefono",whatsapp:"WhatsApp",email:"Email"};
+var ROWS=[],NOTES={},SEL=null,FILTER_ST="";
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function show(v){["v-login","v-denied","v-app"].forEach(function(x){$(x).hidden=x!==v});$("who").hidden=v!=="v-app"}
+function fmtDT(s){if(!s)return"-";var d=new Date(s);return isNaN(d)?esc(s):d.toLocaleString("it-IT",{dateStyle:"medium",timeStyle:"short"})}
+function fmtD(s){if(!s)return"-";var d=new Date(s+"T12:00:00");return isNaN(d)?s:d.toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}
+function P(r){return r.payload||{}}
+function legs(r){return Array.isArray(P(r).legs)?P(r).legs:[]}
+function firstTravel(r){var d=legs(r).map(function(l){return l.date}).filter(Boolean).sort();return d[0]||""}
+function legLine(l){return(l.dir==="to"?"Verso ":"Da ")+(l.airport||"aeroporto")+" · "+fmtD(l.date)+(l.time?" · volo "+(l.dir==="to"?"parte ":"atterra ")+l.time:"")}
+function contactLink(r){var c=r.contact||"",w=r.contact_method;
+  if(w==="email"&&/@/.test(c))return'<a href="mailto:'+esc(c)+'?subject='+encodeURIComponent("FreeVel · richiesta "+r.request_id)+'">'+esc(c)+'</a>';
+  var n=c.replace(/[^\d+]/g,"");if(!n)return esc(c);
+  if(w==="whatsapp")return'<a href="https://wa.me/'+esc(n.replace(/^\+/,""))+'" target="_blank" rel="noopener">'+esc(c)+'</a>';
+  return'<a href="tel:'+esc(n)+'">'+esc(c)+'</a>'}
+
+/* ---------- auth ---------- */
+async function boot(){
+  if(!sb){document.querySelector("main").innerHTML='<p class="card">Impossibile caricare Supabase. Controlla la connessione e ricarica la pagina.</p>';return}
+  var s=(await sb.auth.getSession()).data.session;
+  if(!s){show("v-login");return}
+  $("who-mail").textContent=s.user.email||"";
+  var r=await sb.rpc("am_i_admin");
+  if(r.error||r.data!==true){show("v-denied");return}
+  show("v-app");load();
+}
+$("f-login").addEventListener("submit",async function(e){e.preventDefault();var m=$("l-msg");m.className="msg";m.textContent="Accesso…";
+  var r=await sb.auth.signInWithPassword({email:$("l-mail").value.trim(),password:$("l-pass").value});
+  if(r.error){m.className="msg bad";m.textContent="Email o password non corretti.";return}
+  $("l-pass").value="";m.textContent="";boot()});
+async function logout(){await sb.auth.signOut();ROWS=[];NOTES={};SEL=null;$("list").innerHTML="";$("detail").innerHTML="";show("v-login")}
+$("btn-out").addEventListener("click",logout);
+document.querySelector("[data-out]").addEventListener("click",logout);
+$("btn-reload").addEventListener("click",function(){load()});
+
+/* ---------- data ---------- */
+async function load(){
+  $("list").innerHTML='<p class="muted">Caricamento…</p>';
+  var a=await sb.from("transfer_requests").select("*").order("created_at",{ascending:false}).limit(1000);
+  if(a.error){$("list").innerHTML='<p class="msg bad">Errore nel caricamento: '+esc(a.error.message)+'</p>';return}
+  ROWS=a.data||[];
+  var n=await sb.from("transfer_notes").select("request_id,notes,updated_at");
+  NOTES={};(n.data||[]).forEach(function(x){NOTES[x.request_id]=x});
+  render();
+  if(SEL&&ROWS.some(function(r){return r.id===SEL}))renderDetail();
+}
+
+function filtered(){
+  var q=$("q").value.trim().toLowerCase(),from=$("d-from").value,to=$("d-to").value;
+  var out=ROWS.filter(function(r){
+    if(FILTER_ST&&r.status!==FILTER_ST)return false;
+    if(from||to){var ds=legs(r).map(function(l){return l.date}).filter(Boolean);
+      if(!ds.some(function(d){return(!from||d>=from)&&(!to||d<=to)}))return false}
+    if(!q)return true;
+    var hay=[r.request_id,r.name,r.contact,r.user_email,P(r).notes,P(r).flight,(NOTES[r.id]||{}).notes].concat(legs(r).map(function(l){return[l.airport,l.address].join(" ")})).join(" ").toLowerCase();
+    return hay.indexOf(q)>=0});
+  if($("sort").value==="travel"){var today=new Date().toISOString().slice(0,10);
+    out.sort(function(a,b){var x=firstTravel(a)||"9999",y=firstTravel(b)||"9999",xa=x<today,ya=y<today;return xa!==ya?(xa?1:-1):(xa?y.localeCompare(x):x.localeCompare(y))})}
+  return out}
+
+function render(){
+  var counts={};ROWS.forEach(function(r){counts[r.status]=(counts[r.status]||0)+1});
+  $("stats").innerHTML='<button type="button" class="stat" data-st="" aria-pressed="'+(FILTER_ST==="")+'"><b>'+ROWS.length+'</b>Tutte</button>'+
+    ST.map(function(s){return'<button type="button" class="stat" data-st="'+s[0]+'" aria-pressed="'+(FILTER_ST===s[0])+'"><b>'+(counts[s[0]]||0)+'</b>'+s[1]+'</button>'}).join("");
+  var L=filtered();
+  if(!L.length){$("list").innerHTML='<p class="muted">Nessuna richiesta con questi filtri.</p>';return}
+  $("list").innerHTML=L.map(function(r){var lg=legs(r);
+    return'<button type="button" class="row" data-id="'+r.id+'" aria-current="'+(r.id===SEL)+'">'+
+      '<span class="top"><span><span class="mono">'+esc(r.request_id)+'</span> · <b>'+esc(r.name||"Senza nome")+'</b></span><span class="pill '+esc(r.status)+'">'+esc(STL[r.status]||r.status)+'</span></span>'+
+      '<span class="muted">'+esc(lg.map(legLine).join("  |  ")||"-")+'</span>'+
+      '<span class="muted">Ricevuta '+fmtDT(r.created_at)+(NOTES[r.id]&&NOTES[r.id].notes?' · 📝 note':'')+'</span></button>'}).join("")}
+
+$("stats").addEventListener("click",function(e){var b=e.target.closest("[data-st]");if(!b)return;FILTER_ST=b.dataset.st;render()});
+["q","d-from","d-to","sort"].forEach(function(id){$(id).addEventListener("input",render)});
+$("list").addEventListener("click",function(e){var b=e.target.closest("[data-id]");if(!b)return;SEL=+b.dataset.id;render();renderDetail();
+  if(window.innerWidth<860)$("detail").scrollIntoView({behavior:"smooth"})});
+
+function renderDetail(){
+  var r=ROWS.find(function(x){return x.id===SEL});if(!r)return;var p=P(r),c=p.consent||{};
+  $("detail").innerHTML=
+    '<div class="top" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2>'+esc(r.name||"Senza nome")+' <span class="mono muted">'+esc(r.request_id)+'</span></h2><span class="pill '+esc(r.status)+'">'+esc(STL[r.status]||r.status)+'</span></div>'+
+    '<p class="muted">Ricevuta '+fmtDT(r.created_at)+(r.user_email?' · account '+esc(r.user_email):' · inviata senza account')+'</p>'+
+    legs(r).map(function(l){return'<div class="leg"><b>'+esc(legLine(l))+'</b><br>'+(l.dir==="to"?"Ritiro: ":"Arrivo: ")+esc(l.address||"-")+'</div>'}).join("")+
+    '<dl>'+
+      '<dt>Contatto</dt><dd>'+esc(WAY[r.contact_method]||r.contact_method||"-")+' · '+contactLink(r)+'</dd>'+
+      '<dt>Viaggio</dt><dd>'+(p.ride==="stay"?"Resta in carrozzina (van con rampa o pedana)":p.ride?"Si sposta sul sedile, carrozzina nel bagagliaio":"-")+'</dd>'+
+      '<dt>Persone · valigie</dt><dd>'+esc(p.pax||"-")+' · '+esc(p.bags!=null?p.bags:"-")+'</dd>'+
+      '<dt>Carrozzina</dt><dd>'+esc(p.chair&&p.chair.line||"-")+'</dd>'+
+      '<dt>Volo</dt><dd>'+esc(p.flight||"-")+'</dd>'+
+      '<dt>Note viaggiatore</dt><dd>'+esc(p.notes||"-").replace(/\n/g,"<br>")+'</dd>'+
+      '<dt>Consenso</dt><dd>'+(c.privacy&&c.health?"Privacy e dati salute · "+fmtDT(c.at):"Non registrato")+'</dd>'+
+    '</dl>'+
+    '<form id="f-edit">'+
+      '<div class="grid2"><label>Stato<select id="e-status">'+ST.map(function(s){return'<option value="'+s[0]+'"'+(s[0]===r.status?" selected":"")+'>'+s[1]+'</option>'}).join("")+'</select></label>'+
+      '<label>Prezzo<input id="e-price" maxlength="60" placeholder="es. €65" value="'+esc(r.price||"")+'"></label></div>'+
+      '<label>Opzione proposta al viaggiatore<textarea id="e-offer" rows="3" maxlength="2000" placeholder="es. Van con rampa, Rossi Transfer, ritiro 06:30, autista Luca +39 …">'+esc(r.offer||"")+'</textarea></label>'+
+      '<label>Note interne del team <span class="muted">(non visibili al viaggiatore)</span><textarea id="e-notes" rows="4" maxlength="5000">'+esc((NOTES[r.id]||{}).notes||"")+'</textarea></label>'+
+      '<div class="actions"><button type="submit">Salva</button><span class="msg" id="e-msg" role="status"></span></div>'+
+      ((NOTES[r.id]||{}).updated_at?'<p class="muted">Note aggiornate '+fmtDT(NOTES[r.id].updated_at)+'</p>':'')+
+    '</form>';
+  $("f-edit").addEventListener("submit",save);
+}
+
+async function save(e){e.preventDefault();var r=ROWS.find(function(x){return x.id===SEL});if(!r)return;
+  var m=$("e-msg"),btn=e.target.querySelector("button");btn.disabled=true;m.className="msg";m.textContent="Salvataggio…";
+  var upd={status:$("e-status").value,price:$("e-price").value.trim().slice(0,60)||null,offer:$("e-offer").value.trim().slice(0,2000)||null};
+  var notes=$("e-notes").value.trim().slice(0,5000);
+  var a=await sb.from("transfer_requests").update(upd).eq("id",r.id).select().single();
+  var b=await sb.from("transfer_notes").upsert({request_id:r.id,notes:notes,updated_at:new Date().toISOString()}).select().single();
+  btn.disabled=false;
+  if(a.error||b.error){m.className="msg bad";m.textContent="Non salvato: "+((a.error||b.error).message||"errore");return}
+  Object.assign(r,a.data);NOTES[r.id]=b.data;m.className="msg ok";m.textContent="Salvato.";render();
+  setTimeout(renderDetail,900)}
+
+/* ---------- CSV export (only what is currently filtered) ---------- */
+$("btn-csv").addEventListener("click",function(){
+  var H=["codice","ricevuta","stato","nome","metodo_contatto","contatto","email_account","tratte","carrozzina","persone","valigie","volo","note_viaggiatore","opzione","prezzo","note_team"];
+  var lines=[H.join(";")].concat(filtered().map(function(r){var p=P(r);
+    return[r.request_id,r.created_at,STL[r.status]||r.status,r.name,r.contact_method,r.contact,r.user_email,
+      legs(r).map(function(l){return legLine(l)+" – "+(l.address||"")}).join(" | "),p.chair&&p.chair.line,p.pax,p.bags,p.flight,p.notes,r.offer,r.price,(NOTES[r.id]||{}).notes]
+      .map(function(v){v=v==null?"":String(v);if(/^[=@\t\r]|^[+\-](?![\d\s(])/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""').replace(/\r?\n/g," ")+'"'}).join(";")}));
+  var blob=new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="freevel-transfer-"+new Date().toISOString().slice(0,10)+".csv";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1000)});
+
+sb&&sb.auth.onAuthStateChange(function(ev){if(ev==="SIGNED_OUT")show("v-login")});
+boot();
+})();
+</script>
+</body>
+</html>
