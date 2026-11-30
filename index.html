@@ -874,8 +874,8 @@ a.hero-box:hover .hero-go{transform:translateX(3px)}
 a.hero-box:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 
 /* when nothing is in the left column yet (no profile), the side cards take its place */
-.split:not(:has(>.stack>:not([hidden])))>.stack{display:none}
-.split:not(:has(>.stack>:not([hidden])))>.side{grid-column:1;position:static}
+.split:has(>.stack):not(:has(>.stack>:not([hidden])))>.stack{display:none}
+.split:has(>.stack):not(:has(>.stack>:not([hidden])))>.side{grid-column:1;position:static}
 
 /* category chips */
 .cat{transition:border-color .2s,color .2s,transform .2s var(--ease),box-shadow .2s}
@@ -1033,6 +1033,125 @@ a.hero-box:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 /* Start here box inside the night-sky hero: centred button, full-width timeline */
 .hero-start .hero-steps{width:min(620px,100%);justify-self:center}
 .hero-start .star-btn{margin-top:4px}
+
+/* ---------- Which airline, Damage claim, Feedback: same look as Transfers ---------- */
+#v-fit,#v-claim,#v-feedback{--page-max:1080px}
+#v-fit>*,#v-claim>*,#v-feedback>*{width:100%;max-width:var(--page-max);margin-inline:auto}
+#v-fit .lede-center,#v-claim .lede-center,#v-feedback .lede-center{max-width:760px}
+#v-fit .panel,#v-claim .panel,#v-feedback .panel{border-radius:22px}
+#v-claim .deadline{border-radius:18px;max-width:880px}
+#v-claim .split{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#v-feedback .grid2{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.rm{border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
+.rm:hover{transform:translateY(-2px);box-shadow:0 14px 30px -22px #13294b80}
+@media (max-width:900px){#v-claim .split,#v-feedback .grid2{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- home: trip area centred, link tiles as a centred 2x2 grid ---------- */
+.home-trip{grid-template-columns:minmax(0,1fr);max-width:760px;width:100%;margin-inline:auto}
+.home-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:100%;max-width:980px;margin-inline:auto}
+.home-tiles>.panel:not([hidden]){margin:0;height:100%}
+.home-tiles>.meter{grid-column:1/-1}
+@media (max-width:720px){.home-tiles{grid-template-columns:minmax(0,1fr)}}
+.promo-claim .promo-ic{background:linear-gradient(145deg,#e86a5a,#c2412f);color:#fff;box-shadow:0 8px 16px -10px #c2412fcc}
+.promo-claim{background:linear-gradient(135deg,var(--surface) 60%,color-mix(in srgb,#e86a5a 9%,var(--surface)))}
+
+/* ---------- Damage claim: six stages in one box with tabs ---------- */
+.cz-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:6px;margin-bottom:6px;border-radius:16px;background:var(--field);border:1px solid var(--line)}
+.cz-tabs [role=tab]{display:grid;justify-items:center;gap:4px;padding:10px 4px 9px;border:0;border-radius:12px;background:transparent;color:var(--muted);font:700 13px var(--f-body);cursor:pointer;min-width:0}
+.cz-tabs [role=tab]:hover{background:var(--surface);color:var(--ink)}
+.cz-tabs [role=tab][aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 6px 16px -10px #13294b80}
+.cz-n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font-size:13px}
+.cz-tabs [aria-selected=true] .cz-n{background:var(--sign);color:var(--sign-ink)}
+.cz-tabs .done .cz-n{background:var(--ok);color:#fff;font-size:0}
+.cz-tabs .done .cz-n::before{content:"✓";font-size:14px}
+.cz-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media (max-width:620px){.cz-l{display:none}.cz-tabs{gap:2px}.cz-tabs [role=tab]{padding:8px 2px}}
+.cz-box fieldset[data-cz-panel]:not([hidden]){animation:blur-in .45s cubic-bezier(.2,.7,.2,1) both}
+.cz-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--line)}
+.cz-count{color:var(--muted);font-size:14px;font-weight:700}
+.cz-nav .btn[disabled]{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.cz-box fieldset{animation:none!important}}
+
+/* ---------- home: easy sign-up box (same night-sky look as the hero) ---------- */
+.hs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;padding:30px 30px 28px;color:#fff}
+.hs h2{font-size:clamp(26px,3vw,34px);line-height:1.1;color:#fff;margin:6px 0 14px}
+.hs-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.hs-list li{display:flex;gap:10px;align-items:flex-start;color:#e3ecf5;font-size:16px}
+.hs-list svg{flex:none;width:22px;height:22px;padding:3px;border-radius:50%;background:#9fe0d4;color:#13294b}
+.hs-form{display:grid;gap:12px;padding:20px;border-radius:20px;background:var(--surface);color:var(--ink);box-shadow:0 20px 40px -24px #000000b3}
+.hs-form .f input{background:var(--field)}
+.hs-form .consent{font-size:13px;line-height:1.45;color:var(--muted)}
+.hs-go{width:100%;min-height:52px;font-size:17px}
+.hs-switch{margin:0;text-align:center;font-size:14px;color:var(--muted)}
+.hs-switch .linkish{font-weight:700}
+.hs-skip{justify-self:center;font-weight:700;font-size:14px;color:var(--teal-ink,var(--teal));text-underline-offset:3px}
+#hs-msg:empty{display:none}
+@media (max-width:820px){.hs{grid-template-columns:minmax(0,1fr);padding:24px 18px 20px;gap:18px}}
+
+/* Sign up button first, form on demand */
+.hs-cta{display:grid;justify-items:center;gap:14px;text-align:center;padding:10px 0}
+.hs-cta .star-btn{border:0;cursor:pointer;font:inherit}
+.hs-alt{margin:0;color:#d7e3ee;font-size:15px}
+.hs-alt .linkish,.hs-skip-dark{color:#9fe0d4;font-weight:700}
+.hs-skip-dark{font-size:15px;text-underline-offset:3px}
+.hs-form:not([hidden]){animation:blur-in .45s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){.hs-form{animation:none!important}}
+
+/* sign-up box: one column, button under the text, everything centred */
+.hs{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:20px;padding:32px 24px 30px}
+.hs-text{display:grid;justify-items:center}
+.hs-text .hero-k{justify-content:center}
+.hs-list{display:inline-grid;text-align:left}
+.hs-cta{padding:0}
+.hs-form{width:100%;max-width:460px;text-align:left}
+
+/* ---------- sign-up box, final look ---------- */
+.hs{gap:22px;padding:38px 24px 32px}
+.hs h2{font-size:clamp(28px,3.4vw,40px);margin:0 0 8px;letter-spacing:-.01em}
+.hs-sub{margin:0 0 18px;color:#d7e3ee;font-size:17px}
+.hs-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.hs-chips li{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:99px;background:#ffffff12;border:1px solid #ffffff24;
+  color:#eef4fa;font-size:15px;font-weight:600;backdrop-filter:blur(4px)}
+.hs-ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#9fe0d4,#5aa9e6);color:#13294b;flex:none}
+.hs-ic svg{width:18px;height:18px}
+.hs-chips li:nth-child(3) .hs-ic{background:linear-gradient(145deg,#ffc36e,#f39a35)}
+.hs-alt{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px}
+.hs-dot{color:#ffffff55}
+@media (max-width:560px){.hs-dot{display:none}.hs-alt{flex-direction:column}.hs-chips li{width:100%;justify-content:flex-start}}
+
+/* ---------- home heading: same treatment as the other pages ---------- */
+.hello{gap:10px;padding-top:6px}
+.hello h1{font-size:clamp(32px,4.6vw,54px);line-height:1.08;font-weight:700;letter-spacing:-.015em;max-width:20ch}
+.hello-hi{font-size:clamp(16px,1.6vw,19px);line-height:1.5;max-width:60ch;text-wrap:balance}
+.hello-hi .hl{color:var(--ink);font-weight:700;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--sign) 45%,transparent) 62%);padding:0 2px;border-radius:2px}
+
+/* ---------- feedback box on the home page: one compact row ---------- */
+.fb-cta{grid-template-columns:auto minmax(0,1fr) auto;justify-items:start;align-items:center;text-align:left;gap:16px;
+  width:100%;max-width:860px;margin:10px auto 0;padding:22px 26px;border-radius:20px;gap:20px}
+.fb-cta-ic{width:54px;height:54px}
+.fb-cta-ic svg{width:27px;height:27px}
+.fb-cta-t{display:grid;gap:2px;min-width:0}
+.fb-cta h2{font-size:21px;margin:0}
+.fb-cta p{font-size:15.5px;max-width:none}
+.fb-cta-btn{margin:0;min-height:50px;padding:12px 22px;font-size:16px;white-space:nowrap}
+@media (max-width:620px){.fb-cta{grid-template-columns:auto minmax(0,1fr)}.fb-cta-btn{grid-column:1/-1;justify-self:stretch}}
+
+/* ---------- top menu: icon tiles next to the labels ---------- */
+nav.tabs{gap:6px}
+nav.tabs a{gap:9px;padding:5px 14px 5px 5px;transition:background-color .2s,color .2s,box-shadow .2s,transform .2s}
+nav.tabs a:hover{transform:translateY(-1px)}
+.tab-ic{--c:#2aa39a;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;
+  background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);transition:background .2s,color .2s,box-shadow .2s}
+.tab-ic svg{width:18px;height:18px}
+nav.tabs a[data-v="card"] .tab-ic{--c:#e48b1c}
+nav.tabs a[data-v="fit"] .tab-ic{--c:#1f3f72}
+nav.tabs a[data-v="transfers"] .tab-ic{--c:#1d8178}
+nav.tabs a[data-v="claim"] .tab-ic{--c:#c2412f}
+nav.tabs a[data-v="feedback"] .tab-ic{--c:#2f7fc0}
+nav.tabs a[aria-current="page"]{background:var(--surface);color:var(--navy);box-shadow:0 6px 18px -10px #13294b66}
+nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shadow:0 6px 12px -6px var(--c)}
+@media (min-width:721px) and (max-width:1240px){nav.tabs a{padding:5px 11px 5px 5px}}
+@media (max-width:720px){nav.tabs a{padding:4px 11px 4px 4px}.tab-ic{width:28px;height:28px;border-radius:9px}.tab-ic svg{width:16px;height:16px}}
 </style>
 </head>
 <body>
@@ -1043,11 +1162,11 @@ a.hero-box:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
       <span class="logo-t"><b>FreeVel</b><span class="tagline">Always by your side</span></span><small>MVP</small>
     </a>
     <nav class="tabs" aria-label="Sections">
-      <a href="#card" data-v="card"><span class="k">01</span>My card</a>
-      <a href="#fit" data-v="fit"><span class="k">02</span>Which airline</a>
-      <a href="#transfers" data-v="transfers"><span class="k">03</span>Transfers</a>
-      <a href="#claim" data-v="claim"><span class="k">04</span>Damage claim</a>
-      <a href="#feedback" data-v="feedback"><span class="k">05</span>Feedback</a>
+      <a href="#card" data-v="card"><span class="tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>My card</a>
+      <a href="#fit" data-v="fit"><span class="tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5 21 7.5c.9-.3 1.4.8.6 1.3L6.5 17.5 3 15.5Z"/><path d="m9 11-3-4 2-.6 5 2.6"/><path d="M3 21h18"/></svg></span>Airlines</a>
+      <a href="#transfers" data-v="transfers"><span class="tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V8a2 2 0 0 1 2-2h10l4 4v6"/><path d="M3 16h18"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span>Transfers</a>
+      <a href="#claim" data-v="claim"><span class="tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>Damage claim</a>
+      <a href="#feedback" data-v="feedback"><span class="tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span>Feedback</a>
     </nav>
     <a class="me" href="#profile" data-v="profile" aria-label="My profile">
       <span class="avatar empty" id="avatar" aria-hidden="true"></span><span class="me-l">My profile</span>
@@ -1076,6 +1195,147 @@ a.hero-box:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
     <p class="hello-hi" id="hello-hi" data-noi18n>Weight and size in one PDF with a QR code for airport and airline staff</p>
   </div>
   <div class="hero" id="hero" aria-live="polite"></div>
+  <section class="hero hs" id="home-signup" aria-labelledby="hs-title" hidden>
+    <div class="hs-text">
+      <h2 id="hs-title" data-noi18n>Create your free account</h2>
+      <p class="hs-sub" id="hs-sub">Save your card once, use it on every trip.</p>
+      <ul class="hs-chips">
+        <li><span class="hs-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18Z"/></svg></span>Safe in the cloud</li>
+        <li><span class="hs-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="13" height="10" rx="1.5"/><path d="M1.5 18.5h15"/><rect x="17.5" y="8" width="5" height="11" rx="1.2"/></svg></span>On your phone and laptop</li>
+        <li><span class="hs-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Free, no ads</li>
+      </ul>
+    </div>
+    <div class="hs-cta" id="hs-cta">
+      <button class="star-btn" type="button" id="hs-open" aria-controls="hs-form" aria-expanded="false"><span class="star-btn-in"><span>Sign up free</span><span class="star-arrow" aria-hidden="true">→</span></span></button>
+      <p class="hs-alt"><span>Already have an account? <button class="linkish" type="button" id="hs-open-signin">Sign in</button></span><span class="hs-dot" aria-hidden="true">·</span><a class="hs-skip-dark" href="#card">Continue without an account <span aria-hidden="true">→</span></a></p>
+    </div>
+    <form class="hs-form" id="hs-form" novalidate hidden>
+      <label class="f">Email<input id="hs-email" type="email" autocomplete="email" inputmode="email"></label>
+      <label class="f">Password<span class="h" id="hs-pw-hint">At least 6 characters</span><input id="hs-password" type="password" autocomplete="new-password"></label>
+      <label class="chk consent" id="hs-consent-row"><input id="hs-consent" type="checkbox"><span>I have read the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a> and agree that FreeVel keeps my profile in the cloud, including my wheelchair and assistance needs (health data). Needed only to create an account.</span></label>
+      <button class="btn sign hs-go" type="submit" id="hs-go">Create account</button>
+      <p class="auth-msg note" id="hs-msg" role="status" aria-live="polite"></p>
+      <p class="hs-switch"><span id="hs-switch-q">Already have an account?</span> <button class="linkish" type="button" id="hs-switch">Sign in</button></p>
+      <a class="hs-skip" href="#card">Continue without an account <span aria-hidden="true">→</span></a>
+    </form>
+  </section>
+  <section class="checkin" id="checkin" aria-labelledby="t-desk" hidden>
+    <div class="checkin-head">
+      <div>
+        <h2 id="t-desk">At the check-in desk</h2>
+        <p class="note">Turn the screen toward the agent.</p>
+      </div>
+      <div class="actions">
+        <button class="btn sign" type="button" id="fs">Full screen</button>
+        <a class="btn ghost" href="#claim-before">Add before-flight photos</a>
+      </div>
+    </div>
+    <div class="desk-wrap" id="desk-wrap">
+      <article class="tag" id="tag" aria-label="Card for staff" data-noi18n></article>
+    </div>
+  </section>
+
+
+  <div class="cats" role="list" aria-label="Card type">
+    <span class="cat on" role="listitem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="4" r="1.6" fill="currentColor" stroke="none"/><path d="M10 7v6h6l3 5M10 10h5M7.5 10.5a5.5 5.5 0 1 0 8.2 6.3"/></svg>Wheelchair</span>
+    <button class="cat" type="button" data-interest="animali" role="listitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="10" r="1.8"/><circle cx="10" cy="6" r="1.8"/><circle cx="14" cy="6" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5-2 3-4 3-4 0-4-3z"/></svg>Pets <small>soon</small></button>
+    <button class="cat" type="button" data-interest="strumenti" role="listitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Instruments <small>soon</small></button>
+    <button class="cat" type="button" data-interest="sport" role="listitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6l3.5 8M12 17 9 9M14 6h3"/></svg>Sports gear <small>soon</small></button>
+  </div>
+
+  <div class="split home-trip">
+    <div class="stack">
+      <button class="trip-toggle" type="button" id="trip-toggle" aria-expanded="false" aria-controls="tform">
+        <span class="tt-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5 21 7.5c.9-.3 1.4.8.6 1.3L6.5 17.5 3 15.5Z"/><path d="m9 11-3-4 2-.6 5 2.6"/></svg></span>
+        <span class="tt-t"><b id="tt-title">New trip</b><small id="tt-sub">Add your flight to the card</small></span>
+        <span class="tt-chev" aria-hidden="true"></span>
+      </button>
+      <form class="panel form" id="tform" autocomplete="on" novalidate hidden>
+        <fieldset>
+        <legend><span class="n">1</span>This trip</legend>
+        <div class="row">
+          <label class="f">Airline<input id="f-airline" data-k="airline" type="text" placeholder="ITA Airways"></label>
+          <label class="f">Flight no.<input id="f-flight" data-k="flight" type="text" placeholder="AZ 204"></label>
+        </div>
+        <div class="row">
+          <label class="f">Date<input id="f-date" data-k="date" type="date"></label>
+          <label class="f">Route<input id="f-route" data-k="route" type="text" placeholder="FCO → LHR"></label>
+          <label class="f">Booking ref<input id="f-pnr" data-k="pnr" type="text" placeholder="PNR" maxlength="8" style="text-transform:uppercase"></label>
+        </div>
+        <div class="row">
+          <label class="f">Hand over wheelchair
+            <select id="f-handover" data-k="handover">
+              <option value="gate">At the gate (aircraft side)</option>
+              <option value="checkin">At check-in</option>
+            </select>
+          </label>
+          <label class="f">Return on arrival
+            <select id="f-return" data-k="ret">
+              <option value="door">At the aircraft door</option>
+              <option value="belt">At baggage claim</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
+        <div class="form-foot">
+          <span class="note">Trip details change each time. Your profile stays.</span>
+          <button class="btn small ghost" type="button" id="newtrip">Start a new trip</button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+  <div class="home-tiles" aria-label="Documents and services">
+      <div class="panel meter" id="meter" hidden>
+        <div class="meter-top"><span class="muted" style="font-size:14px">Card completeness</span><b id="m-pct">0%</b></div>
+        <div class="bar"><i id="m-bar" style="width:0"></i></div>
+        <div class="missing" id="m-miss"></div>
+      </div>
+      <a class="panel doc-tile" href="#card">
+        <span class="doc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="11" cy="10.6" r=".9" fill="currentColor" stroke="none"/><path d="M11 12.4v2.6h3l1.4 2.3"/><path d="M9.6 13.8a2.6 2.6 0 1 0 3.8 3"/></svg></span>
+        <span class="doc-t"><b>Wheelchair handling sheet</b><span>For airport and airline staff. Open it to download the PDF or show the QR code.</span></span>
+        <span class="doc-go" aria-hidden="true">→</span>
+      </a>
+      <a class="panel promo" href="#transfers">
+        <span class="promo-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V8a2 2 0 0 1 2-2h9l4 4h1a2 2 0 0 1 2 2v4"/><path d="M3 16h18"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/><path d="M14 6v4h4"/></svg></span>
+        <span class="promo-t"><b>Need a ride to or from the airport?</b><span>Request a wheelchair-accessible transfer. We find options for you.</span></span>
+        <span class="promo-go" aria-hidden="true">→</span>
+      </a>
+      <a class="panel promo promo-fit" href="#fit">
+        <span class="promo-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10 8v4.5M13.5 8v3M17 8v4.5"/></svg></span>
+        <span class="promo-t"><b>Check your airline's size limits</b><span>Compare your wheelchair's weight and size with each airline's limits.</span></span>
+        <span class="promo-go" aria-hidden="true">→</span>
+      </a>
+      <a class="panel promo promo-claim" href="#claim">
+        <span class="promo-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5"/><circle cx="12" cy="16" r=".6" fill="currentColor"/></svg></span>
+        <span class="promo-t"><b>Was your wheelchair damaged?</b><span>We help you write the claim letter, with your photos and the 7-day deadline.</span></span>
+        <span class="promo-go" aria-hidden="true">→</span>
+      </a>
+  </div>
+  <div class="fb-cta" aria-labelledby="fb-cta-t">
+    <span class="fb-cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></span>
+    <div class="fb-cta-t">
+      <h2 id="fb-cta-t">Got an idea or some feedback?</h2>
+      <p>Tell us what would make FreeVel easier for you.</p>
+    </div>
+    <a class="btn sign fb-cta-btn" href="#feedback">Share your feedback <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<!-- ============ MY CARD (handling sheet) ============ -->
+<section class="view" id="v-card" aria-labelledby="t-card" hidden>
+  <div class="lede">
+    <h1 id="t-card">Your wheelchair handling sheet</h1>
+    <p>Everything airport and airline staff need to handle your wheelchair safely. Show the QR code at check-in or download the PDF.</p>
+  </div>
+  <section class="panel card-gap" id="card-gap" aria-labelledby="t-gap" hidden>
+    <h2 id="t-gap">Your card is not ready for staff yet</h2>
+    <p class="note" style="margin:0">Airline staff need these details to load your wheelchair safely:</p>
+    <div class="gap-list" id="gap-list"></div>
+    <div class="actions"><a class="btn sign" href="#quick" id="gap-go">Complete it in 1 minute</a></div>
+  </section>
   <section class="panel quick" id="quick" aria-labelledby="t-quick" hidden>
     <div>
       <h2 id="t-quick">Your card in 2 minutes</h2>
@@ -1126,115 +1386,6 @@ a.hero-box:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
       <button class="btn sign" type="button" id="q-go">Create my card</button>
       <a class="btn ghost" href="#profile">Full profile</a>
     </div>
-  </section>
-  <section class="checkin" id="checkin" aria-labelledby="t-desk" hidden>
-    <div class="checkin-head">
-      <div>
-        <h2 id="t-desk">At the check-in desk</h2>
-        <p class="note">Turn the screen toward the agent.</p>
-      </div>
-      <div class="actions">
-        <button class="btn sign" type="button" id="fs">Full screen</button>
-        <a class="btn ghost" href="#claim-before">Add before-flight photos</a>
-      </div>
-    </div>
-    <div class="desk-wrap" id="desk-wrap">
-      <article class="tag" id="tag" aria-label="Card for staff" data-noi18n></article>
-    </div>
-  </section>
-
-
-  <div class="cats" role="list" aria-label="Card type">
-    <span class="cat on" role="listitem">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="4" r="1.6" fill="currentColor" stroke="none"/><path d="M10 7v6h6l3 5M10 10h5M7.5 10.5a5.5 5.5 0 1 0 8.2 6.3"/></svg>Wheelchair</span>
-    <button class="cat" type="button" data-interest="animali" role="listitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="10" r="1.8"/><circle cx="10" cy="6" r="1.8"/><circle cx="14" cy="6" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5-2 3-4 3-4 0-4-3z"/></svg>Pets <small>soon</small></button>
-    <button class="cat" type="button" data-interest="strumenti" role="listitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Instruments <small>soon</small></button>
-    <button class="cat" type="button" data-interest="sport" role="listitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6l3.5 8M12 17 9 9M14 6h3"/></svg>Sports gear <small>soon</small></button>
-  </div>
-
-  <div class="split">
-    <div class="stack">
-      <button class="trip-toggle" type="button" id="trip-toggle" aria-expanded="false" aria-controls="tform">
-        <span class="tt-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5 21 7.5c.9-.3 1.4.8.6 1.3L6.5 17.5 3 15.5Z"/><path d="m9 11-3-4 2-.6 5 2.6"/></svg></span>
-        <span class="tt-t"><b id="tt-title">New trip</b><small id="tt-sub">Add your flight to the card</small></span>
-        <span class="tt-chev" aria-hidden="true"></span>
-      </button>
-      <form class="panel form" id="tform" autocomplete="on" novalidate hidden>
-        <fieldset>
-        <legend><span class="n">1</span>This trip</legend>
-        <div class="row">
-          <label class="f">Airline<input id="f-airline" data-k="airline" type="text" placeholder="ITA Airways"></label>
-          <label class="f">Flight no.<input id="f-flight" data-k="flight" type="text" placeholder="AZ 204"></label>
-        </div>
-        <div class="row">
-          <label class="f">Date<input id="f-date" data-k="date" type="date"></label>
-          <label class="f">Route<input id="f-route" data-k="route" type="text" placeholder="FCO → LHR"></label>
-          <label class="f">Booking ref<input id="f-pnr" data-k="pnr" type="text" placeholder="PNR" maxlength="8" style="text-transform:uppercase"></label>
-        </div>
-        <div class="row">
-          <label class="f">Hand over wheelchair
-            <select id="f-handover" data-k="handover">
-              <option value="gate">At the gate (aircraft side)</option>
-              <option value="checkin">At check-in</option>
-            </select>
-          </label>
-          <label class="f">Return on arrival
-            <select id="f-return" data-k="ret">
-              <option value="door">At the aircraft door</option>
-              <option value="belt">At baggage claim</option>
-            </select>
-          </label>
-        </div>
-      </fieldset>
-        <div class="form-foot">
-          <span class="note">Trip details change each time. Your profile stays.</span>
-          <button class="btn small ghost" type="button" id="newtrip">Start a new trip</button>
-        </div>
-      </form>
-    </div>
-
-    <aside class="side" aria-label="Documents and transfers">
-      <div class="panel meter" id="meter" hidden>
-        <div class="meter-top"><span class="muted" style="font-size:14px">Card completeness</span><b id="m-pct">0%</b></div>
-        <div class="bar"><i id="m-bar" style="width:0"></i></div>
-        <div class="missing" id="m-miss"></div>
-      </div>
-      <a class="panel doc-tile" href="#card">
-        <span class="doc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="11" cy="10.6" r=".9" fill="currentColor" stroke="none"/><path d="M11 12.4v2.6h3l1.4 2.3"/><path d="M9.6 13.8a2.6 2.6 0 1 0 3.8 3"/></svg></span>
-        <span class="doc-t"><b>Wheelchair handling sheet</b><span>For airport and airline staff. Open it to download the PDF or show the QR code.</span></span>
-        <span class="doc-go" aria-hidden="true">→</span>
-      </a>
-      <a class="panel promo" href="#transfers">
-        <span class="promo-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V8a2 2 0 0 1 2-2h9l4 4h1a2 2 0 0 1 2 2v4"/><path d="M3 16h18"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/><path d="M14 6v4h4"/></svg></span>
-        <span class="promo-t"><b>Need a ride to or from the airport?</b><span>Request a wheelchair-accessible transfer. We find options for you.</span></span>
-        <span class="promo-go" aria-hidden="true">→</span>
-      </a>
-      <a class="panel promo promo-fit" href="#fit">
-        <span class="promo-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10 8v4.5M13.5 8v3M17 8v4.5"/></svg></span>
-        <span class="promo-t"><b>Check your airline's size limits</b><span>Compare your wheelchair's weight and size with each airline's limits.</span></span>
-        <span class="promo-go" aria-hidden="true">→</span>
-      </a>
-    </aside>
-  </div>
-  <div class="fb-cta" aria-labelledby="fb-cta-t">
-    <span class="fb-cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></span>
-    <h2 id="fb-cta-t">Got an idea or some feedback?</h2>
-    <p>Tell us what would make travelling with FreeVel easier for you. Every answer helps us decide what to build next.</p>
-    <a class="btn sign fb-cta-btn" href="#feedback">Share your feedback <span aria-hidden="true">→</span></a>
-  </div>
-</section>
-
-<!-- ============ MY CARD (handling sheet) ============ -->
-<section class="view" id="v-card" aria-labelledby="t-card" hidden>
-  <div class="lede">
-    <h1 id="t-card">Your wheelchair handling sheet</h1>
-    <p>Everything airport and airline staff need to handle your wheelchair safely. Show the QR code at check-in or download the PDF.</p>
-  </div>
-  <section class="panel card-gap" id="card-gap" aria-labelledby="t-gap" hidden>
-    <h2 id="t-gap">Your card is not ready for staff yet</h2>
-    <p class="note" style="margin:0">Airline staff need these details to load your wheelchair safely:</p>
-    <div class="gap-list" id="gap-list"></div>
-    <div class="actions"><a class="btn sign" href="#quick" id="gap-go">Complete it in 1 minute</a></div>
   </section>
   <div class="card-page">
     <div class="sheet" id="sheet" aria-live="polite" data-noi18n></div>
@@ -1297,9 +1448,9 @@ a.hero-box:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 
 <!-- ============ 02 WHICH AIRLINE ============ -->
 <section class="view" id="v-fit" aria-labelledby="t-fit" hidden>
-  <div class="lede">
-    <h1 id="t-fit">Which airline fits your wheelchair?</h1>
-    <p>Your wheelchair vs the cargo door of every airline.</p>
+  <div class="lede lede-center">
+    <h1 id="t-fit" data-blur="Which airline fits your wheelchair?" data-grad="airline|compagnia" data-noi18n>Which airline fits your wheelchair?</h1>
+    <p class="lede-fade">Your wheelchair vs the cargo door of every airline.</p>
   </div>
   <div class="fit-grid">
     <div class="stack">
@@ -1336,7 +1487,7 @@ a.hero-box:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 <!-- ============ 02 TRANSFERS ============ -->
 <section class="view" id="v-transfers" aria-labelledby="t-transfers" hidden>
   <div class="lede lede-center">
-    <h1 id="t-transfers" data-blur="Airport transfers" data-noi18n>Airport transfers</h1>
+    <h1 id="t-transfers" data-blur="Airport transfers" data-grad="transf|trasf" data-noi18n>Airport transfers</h1>
     <p class="lede-fade">A ride with a ramp. We reply within 24 hours, you pay nothing until you accept.</p>
   </div>
 
@@ -1667,16 +1818,24 @@ a.hero-box:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 
 <!-- ============ 05 DAMAGE CLAIM ============ -->
 <section class="view" id="v-claim" aria-labelledby="t-claim" hidden>
-  <div class="lede">
-    <h1 id="t-claim">Damaged wheelchair claim</h1>
-    <p>Add photos, get the claim letter ready to send.</p>
+  <div class="lede lede-center">
+    <h1 id="t-claim" data-blur="Damaged wheelchair claim" data-grad="claim|reclamo" data-noi18n>Damaged wheelchair claim</h1>
+    <p class="lede-fade">Add photos, get the claim letter ready to send.</p>
   </div>
 
   <div class="deadline" id="c-deadline"></div>
 
   <div class="split">
-    <form class="panel form" id="cform" novalidate>
-      <fieldset>
+    <form class="panel form cz-box" id="cform" novalidate>
+      <div class="cz-tabs" role="tablist" aria-label="Claim steps">
+        <button type="button" role="tab" id="cz-tab-1" data-cz="1" aria-controls="cz-p-1" aria-selected="true" tabindex="0"><span class="cz-n">1</span><span class="cz-l">Flight</span></button>
+        <button type="button" role="tab" id="cz-tab-2" data-cz="2" aria-controls="cz-p-2" aria-selected="false" tabindex="-1"><span class="cz-n">2</span><span class="cz-l">Wheelchair</span></button>
+        <button type="button" role="tab" id="cz-tab-3" data-cz="3" aria-controls="cz-p-3" aria-selected="false" tabindex="-1"><span class="cz-n">3</span><span class="cz-l">Damage</span></button>
+        <button type="button" role="tab" id="cz-tab-4" data-cz="4" aria-controls="cz-p-4" aria-selected="false" tabindex="-1"><span class="cz-n">4</span><span class="cz-l">Photos</span></button>
+        <button type="button" role="tab" id="cz-tab-5" data-cz="5" aria-controls="cz-p-5" aria-selected="false" tabindex="-1"><span class="cz-n">5</span><span class="cz-l">Request</span></button>
+        <button type="button" role="tab" id="cz-tab-6" data-cz="6" aria-controls="cz-p-6" aria-selected="false" tabindex="-1"><span class="cz-n">6</span><span class="cz-l">Send to</span></button>
+      </div>
+      <fieldset id="cz-p-1" role="tabpanel" aria-labelledby="cz-tab-1" data-cz-panel="1">
         <legend><span class="n">1</span>Flight and airport report</legend>
         <div class="row">
           <label class="f">Airline<input id="c-airline" data-c="airline" type="text"></label>
@@ -1695,7 +1854,7 @@ a.hero-box:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
         <label class="chk"><input id="c-nopir" data-c="nopir" type="checkbox"><span>I could not file a report (PIR) at the airport</span></label>
       </fieldset>
 
-      <fieldset>
+      <fieldset id="cz-p-2" role="tabpanel" aria-labelledby="cz-tab-2" data-cz-panel="2" hidden>
         <legend><span class="n">2</span>Your wheelchair</legend>
         <div class="shared" id="c-chair"></div>
         <div class="row">
@@ -1705,7 +1864,7 @@ a.hero-box:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
         </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset id="cz-p-3" role="tabpanel" aria-labelledby="cz-tab-3" data-cz-panel="3" hidden>
         <legend><span class="n">3</span>What is damaged</legend>
         <div class="choices" id="c-parts">
           <label class="choice"><input type="checkbox" value="Frame">Frame</label>
@@ -1727,7 +1886,7 @@ a.hero-box:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
         </div>
       </fieldset>
 
-      <fieldset id="claim-photos">
+      <fieldset id="claim-photos" role="tabpanel" aria-labelledby="cz-tab-4" data-cz-panel="4" hidden>
         <legend><span class="n">4</span>Photos</legend>
         <div class="photo-zones">
           <div class="pz" id="claim-before" data-zone="before">
@@ -1746,7 +1905,7 @@ a.hero-box:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
         <p class="note" id="c-photo-msg">Photos stay on this device and go into the PDF. Up to 8 per side.</p>
       </fieldset>
 
-      <fieldset>
+      <fieldset id="cz-p-5" role="tabpanel" aria-labelledby="cz-tab-5" data-cz-panel="5" hidden>
         <legend><span class="n">5</span>What you ask the airline for</legend>
         <div class="choices" id="c-req">
           <label class="choice"><input type="checkbox" value="repair" checked>Repair at their cost</label>
@@ -1760,7 +1919,7 @@ a.hero-box:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
         </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset id="cz-p-6" role="tabpanel" aria-labelledby="cz-tab-6" data-cz-panel="6" hidden>
         <legend><span class="n">6</span>Send to</legend>
         <label class="f">Airline claims email<span class="h">Find it on the airline's website, usually under "baggage claims" or "customer relations".</span><input id="c-to" data-c="to" type="email" placeholder="claims@airline.com"></label>
         <div class="row">
@@ -1770,6 +1929,11 @@ a.hero-box:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
         <label class="f">Postal address<span class="h">Airlines often ask for it to process payments.</span><input id="c-addr" data-c="addr" type="text" autocomplete="street-address"></label>
       </fieldset>
 
+      <div class="cz-nav">
+        <button class="btn ghost" type="button" id="cz-back">← Back</button>
+        <span class="cz-count" id="cz-count">Step 1 of 6</span>
+        <button class="btn sign" type="button" id="cz-next">Continue →</button>
+      </div>
       <div class="form-foot">
         <span class="sync"><span class="dot" aria-hidden="true"></span>Draft saved on this device</span>
         <button class="btn small ghost danger" type="button" id="c-reset">Start a new claim</button>
@@ -1805,9 +1969,9 @@ a.hero-box:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 
 <!-- ============ 04 FEEDBACK ============ -->
 <section class="view" id="v-feedback" aria-labelledby="t-feedback" hidden>
-  <div class="lede">
-    <h1 id="t-feedback">Help us build FreeVel</h1>
-    <p>Two minutes that help us build what you need.</p>
+  <div class="lede lede-center">
+    <h1 id="t-feedback" data-blur="Help us build FreeVel" data-grad="freevel" data-noi18n>Help us build FreeVel</h1>
+    <p class="lede-fade">Two minutes that help us build what you need.</p>
   </div>
   <div class="grid2">
     <form class="panel form" id="fb-form" novalidate>
@@ -1974,6 +2138,37 @@ window.FREEVEL_CONFIG = {
    - Elements marked data-noi18n are never touched (staff card, letters, user content).
    To add a translation: add "English text": "Testo italiano" to FV_IT below. */
 var FV_IT = /*DICT*/{
+"Tell us what would make FreeVel easier for you.":"Raccontaci cosa renderebbe FreeVel più facile per te.",
+"Save your card once, use it on every trip.":"Salva la tua scheda una volta, usala a ogni viaggio.",
+"Sign in to see your card on this device.":"Accedi per vedere la tua scheda su questo dispositivo.",
+"Safe in the cloud":"Al sicuro nel cloud",
+"On your phone and laptop":"Su telefono e computer",
+"Free, no ads":"Gratis, senza pubblicità",
+"Sign up free":"Registrati gratis",
+"Free account":"Account gratuito",
+"Create your free account":"Crea il tuo account gratuito",
+"Welcome back":"Bentornato",
+"Your wheelchair card, safe in the cloud":"La scheda della tua carrozzina, al sicuro nel cloud",
+"The same card on your phone and your laptop":"La stessa scheda sul telefono e sul computer",
+"Free, no ads, sign out any time":"Gratis, senza pubblicità, esci quando vuoi",
+"At least 6 characters":"Almeno 6 caratteri",
+"Already have an account?":"Hai già un account?",
+"New to FreeVel?":"Nuovo su FreeVel?",
+"Create a free account":"Crea un account gratuito",
+"Continue without an account":"Continua senza account",
+"Complete your card":"Completa la tua scheda",
+"Three questions on the My card page":"Tre domande nella pagina La mia scheda",
+"Go to My card":"Vai alla mia scheda",
+"Was your wheelchair damaged?":"La tua carrozzina è stata danneggiata?",
+"We help you write the claim letter, with your photos and the 7-day deadline.":"Ti aiutiamo a scrivere la lettera di reclamo, con le tue foto e la scadenza dei 7 giorni.",
+"Documents and services":"Documenti e servizi",
+"Claim steps":"Passaggi del reclamo",
+"Flight":"Volo",
+"Damage":"Danno",
+"Request":"Richiesta",
+"← Back":"← Indietro",
+"Continue →":"Continua →",
+"Step {n} of 6":"Passo {n} di 6",
 "You need a ride?":"Ti serve un passaggio?",
 "Three short steps, about two minutes.":"Tre brevi passaggi, circa due minuti.",
 "Continue":"Continua",
@@ -2865,8 +3060,13 @@ window.FV_showCheckin=function(){if(location.hash!=="#home"&&location.hash!=="")
 var HERO_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5 21 7.5c.9-.3 1.4.8.6 1.3L6.5 17.5 3 15.5Z"/><path d="m9 11-3-4 2-.6 5 2.6"/></svg>';
 function renderHero(){var box=$("hero"),lede=$("hello-hi");if(!box)return;
   /* the title says what FreeVel does; the traveller's name lives on the card itself */
-  var h1=$("t-home");if(h1)h1.textContent=T("Your wheelchair card, ready for check-in");
-  if(lede)lede.textContent=T("Weight and size in one PDF with a QR code for airport and airline staff");
+  /* heading: words float in one by one, "check-in" shimmers; rebuilt only when the language changes */
+  var h1=$("t-home"),ht=T("Your wheelchair card, ready for check-in");
+  if(h1&&h1.dataset.txt!==ht){h1.dataset.txt=ht;h1.setAttribute("aria-label",ht);
+    h1.innerHTML=ht.split(/\s+/).map(function(w,i){return'<span class="bw" aria-hidden="true" style="--i:'+i+'">'+(/check-in/i.test(w)?'<span class="gt">'+esc(w)+'</span>':esc(w))+'</span>'}).join(" ")}
+  var lt=T("Weight and size in one PDF with a QR code for airport and airline staff");
+  if(lede&&lede.dataset.txt!==lt){lede.dataset.txt=lt;lede.innerHTML=esc(lt).replace(/(PDF|QR code)/g,'<strong class="hl">$1</strong>');
+    lede.classList.remove("lede-fade");void lede.offsetWidth;lede.classList.add("lede-fade")}
   var prof=profReady(),
       trip=["airline","flight","date"].every(function(k){return String(S[k]||"").trim()});
   var steps='<ol class="hero-steps"><li class="'+(prof?'done':'')+'">'+T("1 Profile")+'</li><li class="'+(trip?'done':'')+'">'+T("2 Flight")+'</li><li>'+T("3 Show at check-in")+'</li></ol>';
@@ -2875,8 +3075,10 @@ function renderHero(){var box=$("hero"),lede=$("hello-hi");if(!box)return;
   var tt=$("trip-toggle");if(tt)tt.hidden=!prof;if(!prof&&$("tform"))$("tform").hidden=true;
   box.classList.toggle("hero-start",!prof);
   var GO='<span class="hero-go" aria-hidden="true">→</span>';
-  if(!prof){box.innerHTML='<a class="star-btn" href="#quick"><span class="star-btn-in"><span>'+T("Start here")+'</span><span class="star-arrow" aria-hidden="true">→</span></span></a>'+
-    '<p class="start-sub">'+T("Create your profile")+' · '+T("About 2 minutes, no account needed")+'</p>'+steps;return}
+  var hs=$("home-signup"),showSignup=!prof&&!window.FV_signedIn;
+  if(hs)hs.hidden=!showSignup;box.hidden=showSignup;
+  if(!prof){box.classList.remove("hero-start");box.innerHTML='<p class="hero-k">'+T("Next step")+'</p><a class="hero-box is-link" href="#card"><span class="hero-ic">'+HERO_IC+'</span><div><b>'+T("Complete your card")+'</b><small>'+T("Three questions on the My card page")+'</small></div>'+GO+'</a>'+steps+
+    '<div class="hero-cta"><a class="btn sign" href="#card">'+T("Go to My card")+'</a></div>';return}
   if(!trip){box.innerHTML='<p class="hero-k">'+T("Next step")+'</p><a class="hero-box is-link" href="#tform"><span class="hero-ic">'+HERO_IC+'</span><div><b>'+T("Add your flight")+'</b><small>'+T("Airline, flight number and date")+'</small></div>'+GO+'</a>'+steps+
     '<div class="hero-cta"><a class="btn sign" href="#tform">'+T("Add flight")+'</a></div>';return}
   box.innerHTML='<p class="hero-k">'+T("Your next flight")+'</p><div class="hero-box"><span class="hero-ic">'+HERO_IC+'</span><div><b>'+esc(S.airline)+' · '+esc(S.flight)+'</b><small>'+esc(S.date)+(S.route?' · '+esc(S.route):'')+'</small></div></div>'+steps+
@@ -3086,8 +3288,9 @@ function route(){var v=location.hash.replace("#",""),anchor=null;
   if(VIEWS.indexOf(v)<0)v="home";
   VIEWS.forEach(function(n){$("v-"+n).hidden=n!==v});
   [].forEach.call(document.querySelectorAll("header [data-v],#bnav [data-v]"),function(a){if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  if(v==="home")renderTag();if(v==="card"){renderSheet();renderProt();protShown()}if(v==="fit"){renderFit();renderFitSrc()}if(v==="transfers"){setTimeout(trOpen,0);blurIn($("t-transfers"))}
-  if(v==="claim")setTimeout(function(){cOpen();var el=anchor&&$(anchor);if(el)el.scrollIntoView({block:"start"})},0);
+  if(v==="home")renderTag();if(v==="card"){renderSheet();renderProt();protShown()}if(v==="fit"){renderFit();renderFitSrc()}if(v==="transfers")setTimeout(trOpen,0);
+  var bh=$("v-"+v)&&$("v-"+v).querySelector("[data-blur]");if(bh)blurIn(bh);
+  if(v==="claim")setTimeout(function(){cOpen();var el=anchor&&$(anchor);if(el){czShowFor(el);el.scrollIntoView({block:"start"})}},0);
   if(anchor==="tform")openTrip(true);
   if(anchor&&v!=="claim")setTimeout(function(){var el=$(anchor);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},0);
   if(!anchor)window.scrollTo(0,0)}
@@ -3189,7 +3392,7 @@ window.addEventListener("fv:lang",function(){renderFit();renderFitSrc()});
 
 /* ---------- "Blur text" headings: elements with data-blur="English text" ----------
    The words float in one by one each time the page is opened; a word that matches data-gradient gets the colour shimmer. */
-function blurIn(el){if(!el)return;var txt=T(el.dataset.blur),re=/transf|trasf/i;el.setAttribute("aria-label",txt);
+function blurIn(el){if(!el)return;var txt=T(el.dataset.blur),re=new RegExp(el.dataset.grad||"transf|trasf","i");el.setAttribute("aria-label",txt);
   el.innerHTML=txt.split(/\s+/).map(function(w,i){return'<span class="bw" aria-hidden="true" style="--i:'+i+'">'+(re.test(w)?'<span class="gt">'+esc(w)+'</span>':esc(w))+'</span>'}).join(" ")}
 window.addEventListener("fv:lang",function(){[].forEach.call(document.querySelectorAll("[data-blur]"),blurIn)});
 
@@ -3269,6 +3472,7 @@ function renderQuick(){var q=$("quick");if(!q)return;q.hidden=profReady();
   [].forEach.call(q.querySelectorAll("[data-qtype]"),function(b){b.setAttribute("aria-pressed",String((S.type||"")===b.dataset.qtype))});
   $("q-batt").hidden=!powered()}
 function renderGap(){var g=$("card-gap");if(!g)return;var m=essentialsMissing();g.hidden=!m.length;
+  var q=$("quick");$("gap-go").hidden=!!(q&&!q.hidden); /* the form is already right below */
   $("gap-list").innerHTML=m.map(function(x){return'<span class="pill warn">'+esc(T(x[0]))+'</span>'}).join("");
   $("remind").hidden=!S.date;
   if(!m.length&&!ENG.complete){ENG.complete=1;engSave();window.FV_track&&FV_track("card_complete",{})}}
@@ -3276,10 +3480,41 @@ function renderGap(){var g=$("card-gap");if(!g)return;var m=essentialsMissing();
   [].forEach.call(q.querySelectorAll("[data-qtype]"),function(b){b.onclick=function(){S.type=b.dataset.qtype;persist();syncInputs();renderAll()}});
   $("q-go").onclick=function(){S.qsDone=true;if(!S.type)S.type="manual";persist();
     window.FV_track&&FV_track("quick_card_created",{has_weight:!!S.weight,has_size:!!(S.h&&S.w&&S.l)});
-    renderAll();location.hash="card"};
+    renderAll();setTimeout(function(){var c=document.querySelector("#v-card .card-page");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},60)};
   $("gap-go").addEventListener("click",function(){window.FV_track&&FV_track("card_gap_click",{missing:essentialsMissing().length});
     S.qsDone=false;persist();renderAll();setTimeout(function(){var m=essentialsMissing()[0],el=m&&$(m[1]);if(el)el.focus()},120)})})();
 
+
+/* ---------- home: easy sign-up box ----------
+   Uses the same account code as the sign-in box on My profile (registraUtente / loginUtente):
+   the values are handed over to those fields, and their messages are mirrored here. */
+window.FV_signedIn=false;
+(function(){var form=$("hs-form");if(!form)return;var mode="signup";
+  if(typeof window.aggiornaUI==="function"){var _au=window.aggiornaUI;window.aggiornaUI=function(u){_au.apply(this,arguments);window.FV_signedIn=!!u;try{renderHero()}catch(e){}}}
+  /* already signed in when the page opens */
+  try{var sb=window.supabaseClient;if(sb&&sb.auth&&sb.auth.getSession)sb.auth.getSession().then(function(r){var u=r&&r.data&&r.data.session&&r.data.session.user;if(u){window.FV_signedIn=true;renderHero()}},function(){})}catch(e){}
+  function setMode(m){mode=m;var su=m==="signup";
+    var ht=T(su?"Create your free account":"Welcome back");$("hs-title").innerHTML=esc(ht).replace(/(free|gratuito)/i,'<span class="gt">$1</span>');
+    $("hs-sub").textContent=T(su?"Save your card once, use it on every trip.":"Sign in to see your card on this device.");
+    $("hs-go").textContent=T(su?"Create account":"Sign in");$("hs-consent-row").hidden=!su;$("hs-pw-hint").hidden=!su;
+    $("hs-password").autocomplete=su?"new-password":"current-password";
+    $("hs-switch-q").textContent=T(su?"Already have an account?":"New to FreeVel?");$("hs-switch").textContent=T(su?"Sign in":"Create a free account");$("hs-msg").textContent=""}
+  $("hs-switch").onclick=function(){setMode(mode==="signup"?"signin":"signup");$("hs-email").focus()};
+  /* the box starts as a Sign up button; the form appears when it is pressed */
+  function openForm(m){setMode(m);$("hs-cta").hidden=true;form.hidden=false;$("hs-open").setAttribute("aria-expanded","true");
+    setTimeout(function(){$("hs-email").focus({preventScroll:true})},60)}
+  $("hs-open").onclick=function(){openForm("signup")};
+  setMode("signup");
+  $("hs-open-signin").onclick=function(){openForm("signin")};
+  var am=$("auth-msg");
+  if(am)new MutationObserver(function(){var m=$("hs-msg");m.textContent=am.textContent;m.className=am.className.replace("auth-msg","auth-msg")}).observe(am,{childList:true,characterData:true,subtree:true,attributes:true});
+  form.addEventListener("submit",function(e){e.preventDefault();
+    var em=$("auth-email"),pw=$("auth-password"),cs=$("auth-consent");
+    if(!em||!pw){$("hs-msg").textContent=T("Accounts are not available right now. Check your connection and reload the page.");return}
+    em.value=$("hs-email").value;pw.value=$("hs-password").value;if(cs)cs.checked=$("hs-consent").checked;
+    if(mode==="signup"){if(typeof registraUtente==="function")registraUtente()}else{if(typeof loginUtente==="function")loginUtente()}});
+  window.addEventListener("fv:lang",function(){setMode(mode)});
+})();
 /* calendar reminders: 2 days before (assistance + battery) and on the day (show the card) */
 function icsDate(d,add){var x=new Date(d+"T12:00:00");x.setDate(x.getDate()+add);return x.toISOString().slice(0,10).replace(/-/g,"")}
 function icsEsc(t){return String(t).replace(/\\/g,"\\\\").replace(/[,;]/g,function(c){return"\\"+c}).replace(/\n/g,"\\n")}
@@ -3426,7 +3661,7 @@ function cChecks(){var na=PHOTOS.filter(function(p){return p.zone==="after"}).le
   return[[!!(CD.airline&&CD.flight&&CD.date),T("Flight details"),"need"],[!!(CD.desc||(CD.parts||[]).length),T("Damage described"),"need"],[na>0,T("Photos after the flight")+(na?" ("+na+")":""),"need"],
     [!!(CD.email||CD.phone),T("Your email or phone"),"need"],[nb>0,T("Photos before the flight")+(nb?" ("+nb+")":""),"tip"],[!!(CD.pir||CD.nopir),T("PIR reference"),"tip"],[!!CD.to,T("Airline claims email"),"tip"]]}
 function cChairUI(){return [T(TYPE[S.type||"manual"][1]),make(),S.weight?S.weight+" kg":"",dims()].filter(Boolean).join(" · ")}
-function cRender(){$("c-chair").innerHTML='<div><small>'+T("From your profile")+'</small><p>'+esc(cChairUI()||T("Add your wheelchair in your profile"))+'</p></div><a class="btn small ghost" href="#profile">'+T("Edit")+'</a>';
+function cRender(){if(typeof czMarks==="function")czMarks();$("c-chair").innerHTML='<div><small>'+T("From your profile")+'</small><p>'+esc(cChairUI()||T("Add your wheelchair in your profile"))+'</p></div><a class="btn small ghost" href="#profile">'+T("Edit")+'</a>';
   cDeadline();var L=cLetter();$("c-l-to").textContent=CD.to||(cLang==="it"?"Aggiungi l'email reclami della compagnia":"Add the airline's claims email");$("c-l-subj").textContent=L.subj;$("c-l-tol").textContent=cLang==="it"?"A":"TO";$("c-l-subjl").textContent=cLang==="it"?"OGGETTO":"SUBJECT";$("c-l-body").textContent=L.body;
   var ch=cChecks(),need=ch.filter(function(c){return c[2]==="need"&&!c[0]}).length;
   $("c-checks").innerHTML=ch.map(function(c){return'<li class="'+(c[0]?"y":c[2]==="need"?"n":"t")+'"><span class="ck" aria-hidden="true">'+(c[0]?"✓":c[2]==="need"?"!":"·")+'</span>'+esc(c[1])+(c[0]?"":c[2]==="need"?" <em>"+T("needed")+"</em>":" <em>"+T("recommended")+"</em>")+'</li>'}).join("");
@@ -3466,8 +3701,29 @@ idbOpen().then(function(){return idbDo("readonly",function(st){return st.getAll(
 /* ---- new claim (inline confirm) ---- */
 $("c-reset").onclick=function(){var b=this;
   if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirm: clear form and photos";setTimeout(function(){b.dataset.armed="";b.textContent="Start a new claim"},4000);return}
-  b.dataset.armed="";b.textContent="Start a new claim";CD={req:["repair"]};cSave();PHOTOS=[];idbDo("readwrite",function(st){return st.clear()});renderPhotos();cOpen()};
+  b.dataset.armed="";b.textContent="Start a new claim";CD={req:["repair"]};cSave();PHOTOS=[];idbDo("readwrite",function(st){return st.clear()});renderPhotos();cOpen();czGo(1)};
 
+
+/* ---------- Damage claim: six stages in one box, switched with tabs or Back / Continue ---------- */
+var CZ=1;
+function czDone(n){var na=PHOTOS.filter(function(p){return p.zone==="after"}).length;
+  return n===1?!!(CD.airline&&CD.flight&&CD.date):n===2?!!(CD.sn||CD.year||CD.value):n===3?!!(CD.desc||(CD.parts||[]).length):
+    n===4?na>0:n===5?!!(CD.req||[]).length:!!(CD.email||CD.phone)}
+function czMarks(){[].forEach.call(document.querySelectorAll(".cz-tabs [data-cz]"),function(t){t.classList.toggle("done",czDone(+t.dataset.cz))})}
+function czGo(n,focusTab){CZ=Math.max(1,Math.min(6,n));
+  [].forEach.call(document.querySelectorAll(".cz-tabs [data-cz]"),function(t){var on=+t.dataset.cz===CZ;t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1;if(on&&focusTab)t.focus()});
+  [].forEach.call(document.querySelectorAll("[data-cz-panel]"),function(p){p.hidden=+p.dataset.czPanel!==CZ});
+  $("cz-back").disabled=CZ===1;$("cz-next").hidden=CZ===6;$("cz-count").textContent=T("Step {n} of 6",{n:CZ});czMarks()}
+function czShowFor(el){var p=el&&el.closest("[data-cz-panel]");if(p)czGo(+p.dataset.czPanel)}
+(function(){var tl=document.querySelector(".cz-tabs");if(!tl)return;
+  tl.addEventListener("click",function(e){var t=e.target.closest("[data-cz]");if(t)czGo(+t.dataset.cz)});
+  tl.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(e.key==="Home")czGo(1,true);else if(e.key==="End")czGo(6,true);else if(d){e.preventDefault();czGo(CZ+d,true)}});
+  function top(){var b=$("cform").getBoundingClientRect();if(b.top<80||b.top>innerHeight*.6)$("cform").scrollIntoView({behavior:"smooth",block:"start"})}
+  $("cz-back").addEventListener("click",function(){czGo(CZ-1);top()});
+  $("cz-next").addEventListener("click",function(){czGo(CZ+1);top()});
+  window.addEventListener("fv:lang",function(){czGo(CZ)});
+  czGo(1);
+})();
 /* ---- copy / PDF ---- */
 function cMsg(t){$("c-msg").textContent=t}
 $("c-copy").onclick=function(){var L=cLetter();copyText("Subject: "+L.subj+"\n\n"+L.body,function(ok){cMsg(ok?"Letter copied with the subject line. Paste it into an email and attach the PDF.":"Copying was blocked. The letter is selected below, so copy it manually.")},$("c-copybox"))};
