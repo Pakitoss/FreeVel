@@ -2740,7 +2740,10 @@ var S=null,P0=load(PKEY),T0=load(TKEY);
 if(P0||T0){S={};[P0,T0].forEach(function(o){if(o)for(var k in o)S[k]=o[k]})}
 if(!S){OLD_KEYS.some(function(k){var o=load(k);if(o&&Object.keys(o).length){S=migrate(o);return true}})}
 if(!S||S._ex){S={}}
+legacyDone(S);
 persist();
+/* profiles saved before "Create my card" existed count as done, checked once on load (never while typing) */
+function legacyDone(o){if(o.qsDone===undefined&&["name","weight","h"].every(function(k){return String(o[k]||"").trim()}))o.qsDone=true}
 function migrate(o){var m={};for(var k in o)m[k]=o[k];
   if(m.bt){m.bt=({"Litio":"li","Gel":"gel","AGM":"agm"})[m.bt]||""}
   if(typeof m.parts==="boolean"){m.parts=m.parts?"Removable cushion, backrest or wheels":""}
@@ -2785,7 +2788,7 @@ inputs.forEach(function(el){
   el.addEventListener(ev,function(){var k=el.dataset.k;S[k]=el.type==="checkbox"?el.checked:(k==="pnr"?el.value.toUpperCase():el.value);persist();renderAll()})});
 /* bridge for the account script (it lives outside this scope) */
 window.FV_state={get:function(){return S},
-  set:function(o){S=o&&typeof o==="object"?o:{};var t=S._t;window.FV_noPush=true;try{persist()}finally{window.FV_noPush=false}if(t)S._t=t;fill();renderAll()}};
+  set:function(o){S=o&&typeof o==="object"?o:{};legacyDone(S);var t=S._t;window.FV_noPush=true;try{persist()}finally{window.FV_noPush=false}if(t)S._t=t;fill();renderAll()}};
 function persist(){S._t=Date.now();var p={},t={};
   for(var k in S){(TRIP_KEYS.indexOf(k)>=0?t:p)[k]=S[k]}
   save(PKEY,p);save(TKEY,t);if(window.FV_cloudPush)FV_cloudPush()}
@@ -3258,8 +3261,8 @@ var ENG_KEY="freevel_eng_v1",ENG=load(ENG_KEY)||{};
 function engSave(){save(ENG_KEY,ENG)}
 function essentialsMissing(){var m=[];if(!S.weight)m.push(["Weight","q-weight"]);if(!S.h||!S.w||!S.l)m.push(["Size in travel position","q-h"]);
   if(powered()){if(!S.wh)m.push(["Battery Wh","q-wh"]);if(!S.bt)m.push(["Battery type","q-bt"])}return m}
-/* qsDone: true after "Create my card", false while completing from the card banner (keeps the form open), unset for older profiles */
-function profReady(){if(S.qsDone===false)return false;return !!S.qsDone||["name","weight","h"].every(function(k){return String(S[k]||"").trim()})}
+/* qsDone: true after "Create my card" (or for older complete profiles, see legacyDone), false while completing from the card banner (keeps the form open) */
+function profReady(){return S.qsDone===true}
 function syncInputs(){inputs.forEach(function(el){if(el===document.activeElement)return;var v=S[el.dataset.k];
   if(el.type==="checkbox")el.checked=!!v;else if(el.tagName==="SELECT"){if(v!=null)el.value=v}else el.value=v==null?"":v})}
 function renderQuick(){var q=$("quick");if(!q)return;q.hidden=profReady();
