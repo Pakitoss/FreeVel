@@ -9,97 +9,177 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-:root{--bg:#f8f3ea;--surface:#fffdf8;--ink:#13294b;--muted:#545f78;--line:#ebe3d5;--teal:#1a7068;--ok:#1f7a3a;--warn:#9a5b00;--bad:#b42318;--chip:#efe7d8}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1630;--surface:#122247;--ink:#eaf1f8;--muted:#a3b4cc;--line:#243a66;--teal:#5fcdbf;--ok:#6fd08c;--warn:#f0b54a;--bad:#ff8a80;--chip:#1b2f5c}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:2}
-header h1{font-size:18px;margin:0}
-main{max-width:1280px;margin:0 auto;padding:18px 20px 60px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
-.login{max-width:380px;margin:60px auto}
-label{display:grid;gap:4px;font-weight:600;font-size:13.5px;margin-bottom:10px}
-input,select,textarea,button{font:inherit;color:var(--ink)}
-input,select,textarea{border:1.5px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 10px;width:100%}
-textarea{resize:vertical}
-button{border:1.5px solid var(--ink);background:var(--ink);color:var(--surface);border-radius:99px;padding:7px 16px;font-weight:700;cursor:pointer}
-button.ghost{background:transparent;color:var(--ink)}
-button:disabled{opacity:.5;cursor:default}
-.msg{font-size:13.5px;min-height:1.4em;margin:6px 0 0}
-.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
-.muted{color:var(--muted);font-size:13px}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.stat{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 12px;cursor:pointer;font-size:13px}
-.stat b{font-size:16px;margin-right:4px}
-.stat[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.filters{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:14px}
-.filters label{margin:0}
-.layout{display:grid;grid-template-columns:minmax(320px,1fr) 1.3fr;gap:16px;align-items:start}
-.list{display:grid;gap:8px;max-height:calc(100vh - 230px);overflow:auto;padding-right:4px}
-.row{display:grid;gap:3px;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:400;cursor:pointer}
-.row[aria-current="true"]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
-.row .top{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;background:var(--chip);white-space:nowrap}
-.pill.sent{background:var(--teal);color:var(--surface)}
-.pill.searching,.pill.options{color:var(--warn)}
-.pill.booked{color:var(--ok)}
-.pill.unavailable,.pill.cancelled{color:var(--muted)}
-.detail{position:sticky;top:76px}
-.detail h2{margin:0 0 4px;font-size:20px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.leg{border-left:3px solid var(--teal);padding:4px 10px;margin:8px 0}
-dl{display:grid;grid-template-columns:140px 1fr;gap:4px 12px;margin:10px 0}
-dt{color:var(--muted);font-size:13px}dd{margin:0;word-break:break-word}
-.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-a{color:var(--teal)}
-@media (max-width:860px){.layout{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.detail{position:static}.list{max-height:none}}
+:root{
+  --bg:#f8f3ea;--surface:#fffdf8;--ink:#13294b;--muted:#545f78;--line:#ebe3d5;--field:#fbf7f0;--field-line:#8f8574;
+  --teal:#2aa39a;--teal-ink:#1a7068;--navy:#13294b;--orange:#f5a742;--band:#fcf8f1;
+  --btn:#13294b;--btn-ink:#fff;
+  --ok:#176b62;--ok-soft:#dcf2ef;--warn:#8f4f00;--warn-soft:#fdf0d8;--bad:#a52019;--bad-soft:#fbe5e3;--info:#1f5f99;--info-soft:#e3f1fb;--off:#5a606b;--off-soft:#ecebe7;
+  --f-display:"Lexend","Poppins",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:18px;--shadow:0 1px 2px #5a42200a,0 6px 20px -14px #5a422024;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b1630;--surface:#122247;--ink:#eaf1f8;--muted:#a3b4cc;--line:#243a66;--field:#0e1c3c;--field-line:#5f78a6;--band:#081127;
+  --btn:#f5a742;--btn-ink:#13294b;--teal-ink:#5fcdbf;
+  --ok:#5fcdbf;--ok-soft:#10343a;--warn:#f3b45a;--warn-soft:#33240c;--bad:#ff8a80;--bad-soft:#3a1513;--info:#8fcaf0;--info-soft:#12284a;--off:#a3b4cc;--off-soft:#1b2c52;
+  --shadow:0 1px 2px #0006,0 10px 24px -18px #000c;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--f-display);letter-spacing:-.015em;margin:0;line-height:1.2}
+a{color:var(--teal-ink);font-weight:700}
+.mono{font-family:var(--f-mono)}
+.muted{color:var(--muted);font-size:14px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+/* header */
+.band{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--band) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 8px 24px -22px #13294b59}
+.band .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 24px}
+.wrap{max-width:1320px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo img{width:38px;height:38px;border-radius:10px}
+.logo b{font-family:var(--f-display);font-size:21px;font-weight:700;letter-spacing:-.02em}
+.logo small{font-family:var(--f-mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-ink);border:1.5px solid currentColor;border-radius:6px;padding:1px 6px}
+.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.who .muted{margin-right:4px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 18px;border-radius:99px;border:0;background:var(--btn);color:var(--btn-ink);font:600 15px var(--f-display);cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--muted);filter:none}
+.btn.small{min-height:38px;padding:6px 14px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+
+main{padding:24px 24px 64px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+.login{max-width:420px;margin:48px auto;display:grid;gap:14px}
+.login h1{font-size:26px}
+.f{display:grid;gap:6px;font-size:14px;font-weight:700;color:var(--ink);min-width:0}
+.f input,.f select,.f textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--field-line);border-radius:12px;background:var(--field);color:var(--ink);font:400 16px var(--f-body)}
+.f textarea{min-height:90px;resize:vertical;line-height:1.45}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px #2aa39a40}
+.f .h{font-weight:400;color:var(--muted);font-size:13px}
+.msg{font-size:14px;min-height:1.4em;margin:0}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok);font-weight:700}
+
+/* page title + status tabs */
+.head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.head h1{font-size:clamp(24px,3vw,32px)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 14.5px var(--f-display);cursor:pointer}
+.tab:hover{border-color:var(--muted)}
+.tab .n{min-width:26px;padding:1px 8px;border-radius:99px;background:var(--off-soft);color:var(--ink);font:700 13px var(--f-mono);text-align:center}
+.tab[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tab[aria-pressed="true"] .n{background:#ffffff26;color:#fff}
+@media (prefers-color-scheme:dark){.tab[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:var(--navy)}.tab[aria-pressed="true"] .n{background:#13294b26;color:var(--navy)}}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c,var(--muted));flex:none}
+
+/* filters */
+.filters{display:grid;grid-template-columns:minmax(220px,2.2fr) repeat(3,minmax(140px,1fr)) auto;gap:12px;align-items:end;padding:16px 18px;margin-bottom:18px}
+.search{position:relative}
+.search input{padding-left:40px}
+.search svg{position:absolute;left:13px;bottom:14px;width:18px;height:18px;color:var(--muted);pointer-events:none}
+
+/* list + detail */
+.layout{display:grid;grid-template-columns:minmax(340px,1fr) minmax(0,1.35fr);gap:18px;align-items:start}
+.count{margin:0 0 8px}
+.list{display:grid;gap:10px;max-height:calc(100vh - 300px);min-height:200px;overflow:auto;padding:2px 6px 2px 2px}
+.row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:14px 16px 14px 0;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);cursor:pointer;position:relative;overflow:hidden}
+.row::before{content:"";grid-row:span 3;width:5px;align-self:stretch;background:var(--c,var(--line));margin:-14px 0}
+.row:hover{border-color:var(--muted)}
+.row:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.row[aria-current="true"]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
+.row .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row .name{font:700 16px var(--f-display)}
+.row .id{font:600 12.5px var(--f-mono);color:var(--muted);margin-left:6px}
+.row .trip{font-size:14.5px;color:var(--ink)}
+.row .meta{font-size:13px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--bg-c,var(--off-soft));color:var(--c,var(--ink));white-space:nowrap}
+.s-sent{--c:var(--info);--bg-c:var(--info-soft)}
+.s-searching{--c:var(--warn);--bg-c:var(--warn-soft)}
+.s-options{--c:var(--teal-ink);--bg-c:var(--ok-soft)}
+.s-booked{--c:var(--ok);--bg-c:var(--ok-soft)}
+.s-unavailable{--c:var(--bad);--bg-c:var(--bad-soft)}
+.s-cancelled{--c:var(--off);--bg-c:var(--off-soft)}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:14px}
+
+.detail{position:sticky;top:84px;display:grid;gap:18px}
+.detail .top{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.detail h2{font-size:24px}
+.sec{display:grid;gap:8px}
+.sec h3{font:700 12px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.leg{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:12px 14px;border-radius:12px;background:var(--field);border:1px solid var(--line)}
+.leg .tag{grid-row:span 2;align-self:center;min-width:76px;text-align:center;font:700 11px var(--f-mono);letter-spacing:.08em;padding:4px 8px;border-radius:6px;background:var(--navy);color:#fff}
+@media (prefers-color-scheme:dark){.leg .tag{background:var(--orange);color:var(--navy)}}
+.leg b{font-family:var(--f-display);font-weight:600}
+.leg span{color:var(--muted);font-size:14.5px}
+dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:0}
+dt{color:var(--muted);font-size:14px}
+dd{margin:0;word-break:break-word}
+.edit{display:grid;gap:14px;padding-top:18px;border-top:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.placeholder{display:grid;place-items:center;min-height:240px;text-align:center;color:var(--muted)}
+
+@media (max-width:1000px){.filters{grid-template-columns:1fr 1fr}.filters .search{grid-column:1/-1}}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.detail{position:static}.list{max-height:none}main{padding:16px 14px 48px}.band .wrap{padding:10px 14px}dl{grid-template-columns:1fr}dt{margin-top:6px}}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}.who .muted{display:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header>
-  <h1>FreeVel · Richieste transfer</h1>
-  <div class="actions" id="who" hidden>
-    <span class="muted" id="who-mail"></span>
-    <button class="ghost" id="btn-csv" type="button">Esporta CSV</button>
-    <button class="ghost" id="btn-reload" type="button">Aggiorna</button>
-    <button class="ghost" id="btn-out" type="button">Esci</button>
+<header class="band">
+  <div class="wrap">
+    <div class="logo"><img src="icons/icon-192.png" alt=""><b>FreeVel</b><small>Team</small></div>
+    <div class="who" id="who" hidden>
+      <span class="muted" id="who-mail"></span>
+      <button class="btn ghost small" id="btn-csv" type="button">Esporta CSV</button>
+      <button class="btn ghost small" id="btn-reload" type="button">Aggiorna</button>
+      <button class="btn ghost small" id="btn-out" type="button">Esci</button>
+    </div>
   </div>
 </header>
-<main>
-  <section id="v-login" class="card login" hidden>
-    <h2 style="margin-top:0">Accesso team</h2>
-    <p class="muted">Usa lo stesso account del sito FreeVel. Solo gli account abilitati come admin vedono le richieste.</p>
-    <form id="f-login">
-      <label>Email<input id="l-mail" type="email" autocomplete="username" required></label>
-      <label>Password<input id="l-pass" type="password" autocomplete="current-password" required></label>
-      <button type="submit">Entra</button>
+<main class="wrap">
+  <section id="v-login" class="panel login" hidden>
+    <h1>Accesso team</h1>
+    <p class="muted" style="margin:0">Usa lo stesso account del sito FreeVel. Entrano solo gli account abilitati come admin.</p>
+    <form id="f-login" style="display:grid;gap:14px">
+      <label class="f">Email<input id="l-mail" type="email" autocomplete="username" required></label>
+      <label class="f">Password<input id="l-pass" type="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit">Entra</button>
       <p class="msg" id="l-msg" role="status"></p>
     </form>
   </section>
 
-  <section id="v-denied" class="card login" hidden>
-    <h2 style="margin-top:0">Accesso non consentito</h2>
-    <p>Questo account non è abilitato al pannello. Se pensi sia un errore, aggiungilo alla tabella <span class="mono">private.admins</span> da Supabase.</p>
-    <button class="ghost" type="button" data-out>Esci</button>
+  <section id="v-denied" class="panel login" hidden>
+    <h1>Accesso non consentito</h1>
+    <p style="margin:0">Questo account non è abilitato al pannello. Se pensi sia un errore, aggiungilo alla tabella <span class="mono">private.admins</span> da Supabase.</p>
+    <button class="btn ghost" type="button" data-out>Esci</button>
   </section>
 
   <section id="v-app" hidden>
-    <div class="stats" id="stats"></div>
-    <div class="filters">
-      <label>Cerca<input id="q" type="search" placeholder="Codice, nome, contatto, aeroporto, indirizzo…"></label>
-      <label>Viaggio dal<input id="d-from" type="date"></label>
-      <label>al<input id="d-to" type="date"></label>
-      <label>Ordina<select id="sort"><option value="created">Ricevute (più recenti)</option><option value="travel">Data viaggio (più vicina)</option></select></label>
+    <div class="head"><h1>Richieste transfer</h1><span class="muted" id="updated"></span></div>
+    <div class="tabs" id="stats" role="group" aria-label="Filtra per stato"></div>
+    <div class="panel filters">
+      <label class="f search">Cerca
+        <input id="q" type="search" placeholder="Codice, nome, contatto, aeroporto…">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </label>
+      <label class="f">Viaggio dal<input id="d-from" type="date"></label>
+      <label class="f">al<input id="d-to" type="date"></label>
+      <label class="f">Ordina per<select id="sort"><option value="created">Ricevute di recente</option><option value="travel">Viaggio più vicino</option></select></label>
+      <button class="btn ghost" id="btn-reset" type="button">Azzera</button>
     </div>
     <div class="layout">
-      <div class="list" id="list" aria-label="Richieste"></div>
-      <div class="card detail" id="detail"><p class="muted">Seleziona una richiesta per vedere i dettagli.</p></div>
+      <div>
+        <p class="muted count" id="count"></p>
+        <div class="list" id="list" aria-label="Richieste"></div>
+      </div>
+      <div class="panel detail" id="detail"><div class="placeholder"><p>Seleziona una richiesta a sinistra<br>per vedere i dettagli e aggiornarla.</p></div></div>
     </div>
   </section>
 </main>
-
 <script>
 (function(){
 "use strict";
@@ -141,7 +221,7 @@ $("f-login").addEventListener("submit",async function(e){e.preventDefault();var 
   var r=await sb.auth.signInWithPassword({email:$("l-mail").value.trim(),password:$("l-pass").value});
   if(r.error){m.className="msg bad";m.textContent="Email o password non corretti.";return}
   $("l-pass").value="";m.textContent="";boot()});
-async function logout(){await sb.auth.signOut();ROWS=[];NOTES={};SEL=null;$("list").innerHTML="";$("detail").innerHTML="";show("v-login")}
+async function logout(){await sb.auth.signOut();ROWS=[];NOTES={};SEL=null;$("list").innerHTML="";$("detail").innerHTML='<div class="placeholder"><p>Seleziona una richiesta.</p></div>';show("v-login")}
 $("btn-out").addEventListener("click",logout);
 document.querySelector("[data-out]").addEventListener("click",logout);
 $("btn-reload").addEventListener("click",function(){load()});
@@ -154,6 +234,7 @@ async function load(){
   ROWS=a.data||[];
   var n=await sb.from("transfer_notes").select("request_id,notes,updated_at");
   NOTES={};(n.data||[]).forEach(function(x){NOTES[x.request_id]=x});
+  $("updated").textContent="Aggiornato alle "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
   render();
   if(SEL&&ROWS.some(function(r){return r.id===SEL}))renderDetail();
 }
@@ -173,43 +254,44 @@ function filtered(){
 
 function render(){
   var counts={};ROWS.forEach(function(r){counts[r.status]=(counts[r.status]||0)+1});
-  $("stats").innerHTML='<button type="button" class="stat" data-st="" aria-pressed="'+(FILTER_ST==="")+'"><b>'+ROWS.length+'</b>Tutte</button>'+
-    ST.map(function(s){return'<button type="button" class="stat" data-st="'+s[0]+'" aria-pressed="'+(FILTER_ST===s[0])+'"><b>'+(counts[s[0]]||0)+'</b>'+s[1]+'</button>'}).join("");
+  $("stats").innerHTML='<button type="button" class="tab" data-st="" aria-pressed="'+(FILTER_ST==="")+'">Tutte <span class="n">'+ROWS.length+'</span></button>'+
+    ST.map(function(s){return'<button type="button" class="tab s-'+s[0]+'" data-st="'+s[0]+'" aria-pressed="'+(FILTER_ST===s[0])+'"><span class="dot"></span>'+s[1]+' <span class="n">'+(counts[s[0]]||0)+'</span></button>'}).join("");
   var L=filtered();
-  if(!L.length){$("list").innerHTML='<p class="muted">Nessuna richiesta con questi filtri.</p>';return}
-  $("list").innerHTML=L.map(function(r){var lg=legs(r);
-    return'<button type="button" class="row" data-id="'+r.id+'" aria-current="'+(r.id===SEL)+'">'+
-      '<span class="top"><span><span class="mono">'+esc(r.request_id)+'</span> · <b>'+esc(r.name||"Senza nome")+'</b></span><span class="pill '+esc(r.status)+'">'+esc(STL[r.status]||r.status)+'</span></span>'+
-      '<span class="muted">'+esc(lg.map(legLine).join("  |  ")||"-")+'</span>'+
-      '<span class="muted">Ricevuta '+fmtDT(r.created_at)+(NOTES[r.id]&&NOTES[r.id].notes?' · 📝 note':'')+'</span></button>'}).join("")}
+  $("count").textContent=L.length===ROWS.length?ROWS.length+" richieste":L.length+" di "+ROWS.length+" richieste";
+  if(!L.length){$("list").innerHTML='<div class="empty">Nessuna richiesta con questi filtri.</div>';return}
+  $("list").innerHTML=L.map(function(r){var lg=legs(r),ft=firstTravel(r);
+    return'<button type="button" class="row s-'+esc(r.status)+'" data-id="'+r.id+'" aria-current="'+(r.id===SEL)+'">'+
+      '<span class="top"><span><span class="name">'+esc(r.name||"Senza nome")+'</span><span class="id">'+esc(r.request_id)+'</span></span><span class="pill s-'+esc(r.status)+'">'+esc(STL[r.status]||r.status)+'</span></span>'+
+      '<span class="trip">'+(lg.length?lg.map(function(l){return esc((l.dir==="to"?"→ ":"← ")+(l.airport||"aeroporto")+" · "+fmtD(l.date))}).join("<br>"):"-")+'</span>'+
+      '<span class="meta">Ricevuta '+fmtDT(r.created_at)+' · '+esc(WAY[r.contact_method]||r.contact_method||"")+(NOTES[r.id]&&NOTES[r.id].notes?' · 📝 note':'')+'</span></button>'}).join("")}
 
 $("stats").addEventListener("click",function(e){var b=e.target.closest("[data-st]");if(!b)return;FILTER_ST=b.dataset.st;render()});
 ["q","d-from","d-to","sort"].forEach(function(id){$(id).addEventListener("input",render)});
+$("btn-reset").addEventListener("click",function(){$("q").value="";$("d-from").value="";$("d-to").value="";$("sort").value="created";FILTER_ST="";render()});
 $("list").addEventListener("click",function(e){var b=e.target.closest("[data-id]");if(!b)return;SEL=+b.dataset.id;render();renderDetail();
   if(window.innerWidth<860)$("detail").scrollIntoView({behavior:"smooth"})});
 
 function renderDetail(){
-  var r=ROWS.find(function(x){return x.id===SEL});if(!r)return;var p=P(r),c=p.consent||{};
+  var r=ROWS.find(function(x){return x.id===SEL});if(!r)return;var p=P(r),c=p.consent||{},N=NOTES[r.id]||{};
   $("detail").innerHTML=
-    '<div class="top" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2>'+esc(r.name||"Senza nome")+' <span class="mono muted">'+esc(r.request_id)+'</span></h2><span class="pill '+esc(r.status)+'">'+esc(STL[r.status]||r.status)+'</span></div>'+
-    '<p class="muted">Ricevuta '+fmtDT(r.created_at)+(r.user_email?' · account '+esc(r.user_email):' · inviata senza account')+'</p>'+
-    legs(r).map(function(l){return'<div class="leg"><b>'+esc(legLine(l))+'</b><br>'+(l.dir==="to"?"Ritiro: ":"Arrivo: ")+esc(l.address||"-")+'</div>'}).join("")+
-    '<dl>'+
-      '<dt>Contatto</dt><dd>'+esc(WAY[r.contact_method]||r.contact_method||"-")+' · '+contactLink(r)+'</dd>'+
+    '<div class="top"><div><h2>'+esc(r.name||"Senza nome")+'</h2><p class="muted" style="margin:4px 0 0"><span class="mono">'+esc(r.request_id)+'</span> · ricevuta '+fmtDT(r.created_at)+(r.user_email?' · account '+esc(r.user_email):' · senza account')+'</p></div><span class="pill s-'+esc(r.status)+'">'+esc(STL[r.status]||r.status)+'</span></div>'+
+    '<div class="sec"><h3>Tratte</h3>'+(legs(r).map(function(l){return'<div class="leg"><span class="tag">'+(l.dir==="to"?"ANDATA":"RITORNO")+'</span><b>'+esc(legLine(l))+'</b><span>'+(l.dir==="to"?"Ritiro: ":"Arrivo: ")+esc(l.address||"-")+'</span></div>'}).join("")||'<p class="muted">-</p>')+'</div>'+
+    '<div class="sec"><h3>Viaggiatore</h3><dl>'+
+      '<dt>Contatto</dt><dd><b>'+esc(WAY[r.contact_method]||r.contact_method||"-")+'</b> · '+contactLink(r)+'</dd>'+
       '<dt>Viaggio</dt><dd>'+(p.ride==="stay"?"Resta in carrozzina (van con rampa o pedana)":p.ride?"Si sposta sul sedile, carrozzina nel bagagliaio":"-")+'</dd>'+
       '<dt>Persone · valigie</dt><dd>'+esc(p.pax||"-")+' · '+esc(p.bags!=null?p.bags:"-")+'</dd>'+
       '<dt>Carrozzina</dt><dd>'+esc(p.chair&&p.chair.line||"-")+'</dd>'+
       '<dt>Volo</dt><dd>'+esc(p.flight||"-")+'</dd>'+
-      '<dt>Note viaggiatore</dt><dd>'+esc(p.notes||"-").replace(/\n/g,"<br>")+'</dd>'+
+      '<dt>Note</dt><dd>'+esc(p.notes||"-").replace(/\n/g,"<br>")+'</dd>'+
       '<dt>Consenso</dt><dd>'+(c.privacy&&c.health?"Privacy e dati salute · "+fmtDT(c.at):"Non registrato")+'</dd>'+
-    '</dl>'+
-    '<form id="f-edit">'+
-      '<div class="grid2"><label>Stato<select id="e-status">'+ST.map(function(s){return'<option value="'+s[0]+'"'+(s[0]===r.status?" selected":"")+'>'+s[1]+'</option>'}).join("")+'</select></label>'+
-      '<label>Prezzo<input id="e-price" maxlength="60" placeholder="es. €65" value="'+esc(r.price||"")+'"></label></div>'+
-      '<label>Opzione proposta al viaggiatore<textarea id="e-offer" rows="3" maxlength="2000" placeholder="es. Van con rampa, Rossi Transfer, ritiro 06:30, autista Luca +39 …">'+esc(r.offer||"")+'</textarea></label>'+
-      '<label>Note interne del team <span class="muted">(non visibili al viaggiatore)</span><textarea id="e-notes" rows="4" maxlength="5000">'+esc((NOTES[r.id]||{}).notes||"")+'</textarea></label>'+
-      '<div class="actions"><button type="submit">Salva</button><span class="msg" id="e-msg" role="status"></span></div>'+
-      ((NOTES[r.id]||{}).updated_at?'<p class="muted">Note aggiornate '+fmtDT(NOTES[r.id].updated_at)+'</p>':'')+
+    '</dl></div>'+
+    '<form id="f-edit" class="edit">'+
+      '<div class="sec"><h3>Gestione</h3></div>'+
+      '<div class="grid2"><label class="f">Stato<select id="e-status">'+ST.map(function(s){return'<option value="'+s[0]+'"'+(s[0]===r.status?" selected":"")+'>'+s[1]+'</option>'}).join("")+'</select></label>'+
+      '<label class="f">Prezzo<input id="e-price" maxlength="60" placeholder="es. €65" value="'+esc(r.price||"")+'"></label></div>'+
+      '<label class="f">Opzione proposta al viaggiatore<textarea id="e-offer" rows="3" maxlength="2000" placeholder="es. Van con rampa, Rossi Transfer, ritiro 06:30, autista Luca +39 …">'+esc(r.offer||"")+'</textarea></label>'+
+      '<label class="f">Note interne del team <span class="h">Non visibili al viaggiatore'+(N.updated_at?' · aggiornate '+fmtDT(N.updated_at):'')+'</span><textarea id="e-notes" rows="4" maxlength="5000">'+esc(N.notes||"")+'</textarea></label>'+
+      '<div class="actions"><button class="btn" type="submit">Salva modifiche</button><span class="msg" id="e-msg" role="status"></span></div>'+
     '</form>';
   $("f-edit").addEventListener("submit",save);
 }
