@@ -161,6 +161,46 @@ tbody tr:hover td{background:color-mix(in srgb,var(--field) 70%,transparent)}
 .toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:14px}
 .toolbar .f{flex:1;min-width:220px;max-width:420px}
 @media (max-width:860px){.two{grid-template-columns:1fr}.bar{grid-template-columns:110px 1fr 30px}}
+/* analytics page */
+:root{--chart:#1a7068;--chart-soft:#1a706873;--grid:#e6ddcc;--axis:#6b7488}
+@media (prefers-color-scheme:dark){:root{--chart:#5fcdbf;--chart-soft:#5fcdbf66;--grid:#243a66;--axis:#a3b4cc}}
+.a-sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
+.a-sec h2{font-size:21px}
+.a-src{font:700 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--off-soft);color:var(--muted);margin-left:8px;vertical-align:middle}
+.charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.chart{display:grid;gap:4px;align-content:start;padding:18px 18px 12px}
+.chart h3{font:600 15px var(--f-display);color:var(--ink);letter-spacing:0}
+.chart .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.chart .big b{font:700 28px var(--f-display);letter-spacing:-.02em}
+.delta{font-size:13.5px;font-weight:700;color:var(--muted)}
+.delta.up{color:var(--ok)}.delta.down{color:var(--bad)}
+.chart svg{width:100%;height:auto;display:block;margin-top:6px;overflow:visible}
+.chart svg text{font:11.5px var(--f-body);fill:var(--axis)}
+.chart .gl{stroke:var(--grid);stroke-width:1}
+.chart .bx{fill:var(--chart)}.chart .bx.now{fill:var(--chart-soft)}
+.chart .ln{fill:none;stroke:var(--chart);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .ar{fill:var(--chart);opacity:.12}
+.chart .pt{fill:var(--chart);stroke:var(--surface);stroke-width:2}
+.chart .hit{fill:transparent;cursor:crosshair}
+.chart .hit:hover+.hl,.chart .hl.on{opacity:1}
+.chart .hl{stroke:var(--axis);stroke-width:1;stroke-dasharray:3 3;opacity:0}
+.chart details{font-size:13px;color:var(--muted)}
+.chart details summary{cursor:pointer;padding:4px 0}
+.chart details table{font-size:13px;margin-top:4px}
+.chart details td,.chart details th{padding:4px 8px}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:10px;font-size:13px;line-height:1.35;box-shadow:var(--shadow);max-width:240px}
+#tip b{font-family:var(--f-display)}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--muted)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #2aa39a80}70%{box-shadow:0 0 0 8px #2aa39a00}100%{box-shadow:0 0 0 0 #2aa39a00}}
+@media (prefers-reduced-motion:reduce){.live i{animation:none}}
+.setup{display:grid;gap:10px}
+.setup ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.setup code{font-family:var(--f-mono);font-size:13px;background:var(--field);border:1px solid var(--line);padding:1px 6px;border-radius:6px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:99px;background:var(--off-soft)}
+.seg button{all:unset;cursor:pointer;padding:6px 13px;border-radius:99px;font:600 13.5px var(--f-display);color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.seg button:focus-visible{outline:3px solid var(--teal)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -171,6 +211,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--field) 70%,transparent)}
     <nav class="views" id="nav" aria-label="Sezioni" hidden>
       <button type="button" data-view="v-app" aria-current="page">Richieste</button>
       <button type="button" data-view="v-data">Dati</button>
+      <button type="button" data-view="v-an">Analitiche</button>
     </nav>
     <div class="who" id="who" hidden>
       <span class="muted" id="who-mail"></span>
@@ -230,6 +271,22 @@ tbody tr:hover td{background:color-mix(in srgb,var(--field) 70%,transparent)}
     </div>
     <div id="dbody"><p class="muted">Caricamento…</p></div>
   </section>
+
+  <section id="v-an" hidden>
+    <div class="head"><h1>Analitiche settimanali</h1>
+      <div class="toolbar" style="margin:0;align-items:center">
+        <span class="live" id="a-live"><i></i>Si aggiorna da sola ogni minuto</span>
+        <div class="seg" id="a-weeks" role="group" aria-label="Periodo">
+          <button type="button" data-w="8" aria-pressed="false">8 settimane</button>
+          <button type="button" data-w="12" aria-pressed="true">12 settimane</button>
+          <button type="button" data-w="26" aria-pressed="false">6 mesi</button>
+        </div>
+      </div>
+    </div>
+    <p class="muted" style="margin:-6px 0 0">Ogni barra è una settimana, da lunedì a domenica. L'ultima, più chiara, è quella in corso. Il numero grande è l'ultima settimana completa, confrontata con quella prima. <span id="a-updated"></span></p>
+    <div id="abody"><p class="muted">Caricamento…</p></div>
+  </section>
+  <div id="tip" role="tooltip" hidden></div>
 </main>
 <script>
 (function(){
@@ -245,7 +302,7 @@ var ROWS=[],NOTES={},SEL=null,FILTER_ST="";
 
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function show(v){["v-login","v-denied","v-app","v-data"].forEach(function(x){$(x).hidden=x!==v});var inApp=v==="v-app"||v==="v-data";
+function show(v){["v-login","v-denied","v-app","v-data","v-an"].forEach(function(x){$(x).hidden=x!==v});var inApp=v==="v-app"||v==="v-data"||v==="v-an";if(v!=="v-an")stopLive();
   $("who").hidden=!inApp;$("nav").hidden=!inApp;$("btn-csv").hidden=v!=="v-app";VIEW=v;
   [].forEach.call(document.querySelectorAll("#nav [data-view]"),function(b){b.setAttribute("aria-current",b.dataset.view===v?"page":"false")})}
 var VIEW="";
@@ -275,12 +332,13 @@ $("f-login").addEventListener("submit",async function(e){e.preventDefault();var 
   var r=await sb.auth.signInWithPassword({email:$("l-mail").value.trim(),password:$("l-pass").value});
   if(r.error){m.className="msg bad";m.textContent="Email o password non corretti.";return}
   $("l-pass").value="";m.textContent="";boot()});
-async function logout(){await sb.auth.signOut();ROWS=[];D.loaded=false;D.users=[];D.sheets=[];D.fb=[];NOTES={};SEL=null;$("list").innerHTML="";$("detail").innerHTML='<div class="placeholder"><p>Seleziona una richiesta.</p></div>';show("v-login")}
+async function logout(){await sb.auth.signOut();stopLive();A.sb=null;A.ga=null;ROWS=[];D.loaded=false;D.users=[];D.sheets=[];D.fb=[];NOTES={};SEL=null;$("list").innerHTML="";$("detail").innerHTML='<div class="placeholder"><p>Seleziona una richiesta.</p></div>';show("v-login")}
 $("btn-out").addEventListener("click",logout);
 document.querySelector("[data-out]").addEventListener("click",logout);
-$("btn-reload").addEventListener("click",function(){VIEW==="v-data"?loadData():load()});
+$("btn-reload").addEventListener("click",function(){VIEW==="v-data"?loadData():VIEW==="v-an"?loadAn():load()});
 $("nav").addEventListener("click",function(e){var b=e.target.closest("[data-view]");if(!b)return;show(b.dataset.view);
-  if(b.dataset.view==="v-data"&&!D.loaded)loadData()});
+  if(b.dataset.view==="v-data"&&!D.loaded)loadData();
+  if(b.dataset.view==="v-an")loadAn()});
 
 /* ---------- data ---------- */
 async function load(){
@@ -462,6 +520,138 @@ function renderFb(){
     '<td>'+esc(USED[f.used]||f.used||"-")+'</td><td><div class="chips">'+((f.interests||[]).map(function(i){return'<span class="chip">'+esc(INTL[i]||i)+'</span>'}).join("")||'<span class="no">-</span>')+'</div></td>'+
     '<td style="min-width:240px">'+(f.comment?esc(f.comment).replace(/\n/g,"<br>"):'<span class="no">-</span>')+'</td><td>'+(f.contact&&/@/.test(f.contact)?'<a href="mailto:'+esc(f.contact)+'">'+esc(f.contact)+'</a>':esc(f.contact||"-"))+'</td></tr>'}).join("")+
   '</tbody></table></div>'}
+
+/* ---------- "Analitiche" page: weekly trends from Supabase and Google Analytics ---------- */
+var A={weeks:12,timer:null,busy:false,sb:null,ga:null,prot:null,err:{}};
+var EVN={transfer_request:"Richieste transfer inviate",card_complete:"Schede ausilio completate",quick_card_created:"Schede rapide create",feedback_sent:"Feedback inviati",quick_feedback:"Feedback rapidi",card_pdf_download:"PDF scheda scaricati",claim_pdf_download:"PDF reclamo scaricati",airline_fit_check:"Controlli compagnia aerea",reminder_added:"Promemoria aggiunti"};
+var CHN={"Direct":"Diretto","Organic Search":"Ricerca organica","Organic Social":"Social (organico)","Paid Social":"Social a pagamento","Referral":"Altri siti","Email":"Email","Paid Search":"Ricerca a pagamento","Unassigned":"Non assegnato","Organic Video":"Video","Display":"Display","Cross-network":"Cross-network"};
+var DEV={desktop:"Computer",mobile:"Telefono",tablet:"Tablet"};
+
+function pad(n){return String(n).padStart(2,"0")}
+function dkey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function monday(d){d=new Date(d);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function weekKey(s){return dkey(monday(s))}
+function isoWeekKey(yw){var y=+String(yw).slice(0,4),w=+String(yw).slice(4),j=new Date(y,0,4,12);var m=monday(j);m.setDate(m.getDate()+(w-1)*7);return dkey(m)}
+function weekList(n){var out=[],m=monday(new Date());for(var i=n-1;i>=0;i--){var d=new Date(m);d.setDate(d.getDate()-7*i);out.push(dkey(d))}return out}
+function wLabel(k,long){var d=new Date(k+"T12:00:00");if(!long)return d.toLocaleDateString("it-IT",{day:"numeric",month:"short"});
+  var e=new Date(d);e.setDate(e.getDate()+6);return d.toLocaleDateString("it-IT",{day:"numeric",month:"short"})+" – "+e.toLocaleDateString("it-IT",{day:"numeric",month:"short"})}
+function countBy(list,field,weeks){var m={};weeks.forEach(function(w){m[w]=0});list.forEach(function(x){var k=x[field]&&weekKey(x[field]);if(k in m)m[k]++});return weeks.map(function(w){return m[w]})}
+function nf(v,f){if(v==null||isNaN(v))return"–";if(f==="pct")return(Math.round(v*10)/10).toLocaleString("it-IT")+"%";
+  if(f==="dur"){var s=Math.abs(Math.round(v));return(v<0?"-":"")+Math.floor(s/60)+"m "+pad(s%60)+"s"}return(Math.round(v*10)/10).toLocaleString("it-IT")}
+
+/* One weekly chart. vals[i] can be null (no data). opts: {title,fmt,line,note,sum} */
+function chart(weeks,vals,o){o=o||{};var W=420,H=150,L=34,R=6,T=8,B=22,iw=W-L-R,ih=H-T-B,n=weeks.length;
+  var max=Math.max.apply(null,vals.filter(function(v){return v!=null}).concat(o.fmt==="pct"?[10]:[1]));
+  var step=niceStep(max),top=Math.ceil(max/step)*step||1,y=function(v){return T+ih-ih*v/top},cw=iw/n,bw=Math.max(4,Math.min(30,cw*.62));
+  var g="";for(var t=0;t<=top+1e-9;t+=step)g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(t)+'" y2="'+y(t)+'"/><text x="'+(L-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+nf(t,o.fmt==="pct"?"pct":"")+'</text>';
+  var every=Math.ceil(n/7),xl="",marks="",hits="",path="",pts="";
+  weeks.forEach(function(w,i){var cx=L+cw*i+cw/2,v=vals[i],cur=i===n-1;
+    if((n-1-i)%every===0)xl+='<text x="'+cx+'" y="'+(H-6)+'" text-anchor="middle">'+wLabel(w)+'</text>';
+    if(v!=null){if(o.line){path+=(path?"L":"M")+cx.toFixed(1)+","+y(v).toFixed(1);pts+='<circle class="pt" cx="'+cx+'" cy="'+y(v)+'" r="'+(cur?3:4)+'"'+(cur?' style="opacity:.6"':'')+'/>'}
+      else if(v>0){var h=Math.max(2,ih*v/top),x=cx-bw/2,yy=T+ih-h,r=Math.min(4,bw/2,h);
+        marks+='<path class="bx'+(cur?" now":"")+'" d="M'+x+','+(T+ih)+'V'+(yy+r)+'Q'+x+','+yy+' '+(x+r)+','+yy+'H'+(x+bw-r)+'Q'+(x+bw)+','+yy+' '+(x+bw)+','+(yy+r)+'V'+(T+ih)+'Z"/>'}}
+    var tip='<b>'+wLabel(w,true)+(cur?' (in corso)':'')+'</b><br>'+esc(o.title)+': <b>'+nf(v,o.fmt)+'</b>'+(o.extra&&o.extra[i]?'<br>'+esc(o.extra[i]):'');
+    hits+='<rect class="hit" x="'+(L+cw*i)+'" y="'+T+'" width="'+cw+'" height="'+ih+'" data-tip="'+esc(tip)+'"/><line class="hl" x1="'+cx+'" x2="'+cx+'" y1="'+T+'" y2="'+(T+ih)+'"/>'});
+  if(o.line&&path)marks='<path class="ln" d="'+path+'"/>'+pts;
+  var last=vals[n-2],prev=vals[n-3],d="";
+  if(last!=null&&prev!=null){var df=last-prev,cls=df>0?"up":df<0?"down":"";if(o.invert)cls=cls==="up"?"down":cls==="down"?"up":"";
+    d='<span class="delta '+cls+'">'+(df>0?"▲ +":df<0?"▼ ":"= ")+(o.fmt==="pct"?nf(df)+" punti":nf(o.fmt==="dur"?Math.abs(df):df,o.fmt))+' rispetto alla settimana prima</span>'}
+  var tbl='<details><summary>Vedi i numeri</summary><table><thead><tr><th>Settimana</th><th>Valore</th></tr></thead><tbody>'+weeks.map(function(w,i){return'<tr><td>'+wLabel(w,true)+'</td><td class="mono">'+nf(vals[i],o.fmt)+'</td></tr>'}).reverse().join("")+'</tbody></table></details>';
+  return'<div class="panel chart"><h3>'+esc(o.title)+'</h3><div class="big"><b>'+nf(last,o.fmt)+'</b>'+d+'</div>'+(o.note?'<span class="muted" style="font-size:13px">'+esc(o.note)+'</span>':'')+
+    '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.title)+' per settimana">'+g+marks+hits+xl+'</svg>'+tbl+'</div>'}
+function niceStep(max){var raw=max/3,p=Math.pow(10,Math.floor(Math.log10(raw||1))),m=raw/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p||1}
+
+async function loadAn(){
+  if(A.busy)return;A.busy=true;
+  if(!A.sb)$("abody").innerHTML='<p class="muted">Caricamento…</p>';
+  var since=new Date(weekList(A.weeks)[0]+"T00:00:00").toISOString();
+  var r=await Promise.all([
+    sb.rpc("admin_users"),
+    sb.from("user_sheets").select("updated_at"),
+    sb.from("feedback").select("created_at,rating").order("created_at",{ascending:false}).limit(5000),
+    sb.from("transfer_requests").select("created_at,status").order("created_at",{ascending:false}).limit(5000),
+    sb.rpc("admin_protection_weekly",{weeks:A.weeks}),
+    sb.functions.invoke("admin-ga",{body:{weeks:A.weeks}}).catch(function(e){return{error:e}})]);
+  A.err={};
+  A.sb={users:r[0].data||[],sheets:r[1].data||[],fb:r[2].data||[],req:r[3].data||[]};
+  if(r[0].error||r[1].error||r[2].error)A.err.sb=true;
+  A.prot=r[4].error?null:(r[4].data||[]);if(r[4].error)A.err.prot=true;
+  var g=r[5];A.ga=null;
+  if(g.error)A.err.ga={kind:"not_deployed",msg:(g.error&&g.error.message)||""};
+  else if(g.data&&g.data.error)A.err.ga={kind:g.data.error,msg:g.data.message||""};
+  else A.ga=g.data;
+  A.busy=false;
+  $("a-updated").textContent="Aggiornato alle "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+".";
+  renderAn();startLive()}
+function startLive(){if(!A.timer)A.timer=setInterval(function(){if(VIEW==="v-an"&&!document.hidden)loadAn()},60000)}
+function stopLive(){if(A.timer){clearInterval(A.timer);A.timer=null}}
+
+function renderAn(){
+  [].forEach.call(document.querySelectorAll("#a-weeks [data-w]"),function(b){b.setAttribute("aria-pressed",String(+b.dataset.w===A.weeks))});
+  var weeks=weekList(A.weeks),S=A.sb,h="";
+  /* ----- Supabase ----- */
+  h+='<div class="a-sec"><h2>Utenti e attività su FreeVel <span class="a-src">Supabase</span></h2><span class="muted">Dati esatti dal database</span></div>';
+  if(A.err.sb)h+=setupHint();
+  var newU=countBy(S.users,"created_at",weeks),first=new Date(weeks[0]+"T00:00:00"),base=S.users.filter(function(u){return new Date(u.created_at)<first}).length,acc=base;
+  var totU=newU.map(function(v){return acc+=v});
+  var wk=Date.now()-7*864e5,act=S.users.filter(function(u){return u.last_sign_in_at&&new Date(u.last_sign_in_at)>wk}).length;
+  var req=countBy(S.req,"created_at",weeks),fb=countBy(S.fb,"created_at",weeks),sh=countBy(S.sheets,"updated_at",weeks);
+  var rated=S.fb.filter(function(f){return f.rating}),avg=rated.length?rated.reduce(function(a,f){return a+f.rating},0)/rated.length:null;
+  var booked=S.req.filter(function(x){return x.status==="booked"}).length;
+  h+='<div class="kpis">'+
+    '<div class="panel kpi"><span>Account registrati</span><b>'+S.users.length+'</b><small>'+act+' hanno fatto accesso negli ultimi 7 giorni</small></div>'+
+    '<div class="panel kpi"><span>Profili carrozzina salvati</span><b>'+S.sheets.length+'</b><small>'+(S.users.length?Math.round(100*S.sheets.length/S.users.length):0)+'% degli account</small></div>'+
+    '<div class="panel kpi"><span>Richieste transfer</span><b>'+S.req.length+'</b><small>'+booked+' confermate ('+(S.req.length?Math.round(100*booked/S.req.length):0)+'%)</small></div>'+
+    '<div class="panel kpi"><span>Feedback</span><b>'+S.fb.length+'</b><small>voto medio '+(avg?nf(avg)+' / 5':'–')+'</small></div></div>';
+  h+='<div class="charts">'+
+    chart(weeks,newU,{title:"Nuovi account"})+
+    chart(weeks,totU,{title:"Account totali",line:true,note:"Crescita cumulativa"})+
+    chart(weeks,sh,{title:"Profili carrozzina salvati o aggiornati",note:"Conta l'ultima modifica di ogni profilo"})+
+    chart(weeks,req,{title:"Richieste transfer"})+
+    chart(weeks,fb,{title:"Feedback ricevuti"});
+  if(A.prot){var pm={};A.prot.forEach(function(p){pm[p.week]=p});
+    var shown=weeks.map(function(w){return pm[w]?+pm[w].shown:0}),yes=weeks.map(function(w){return pm[w]?+pm[w].yes:0});
+    h+=chart(weeks,shown.map(function(s,i){return s?100*yes[i]/s:null}),{title:"Adesione Garanzia Ausilio",fmt:"pct",line:true,note:"Dispositivi che dicono sì su quelli che vedono l'offerta",extra:shown.map(function(s,i){return s?yes[i]+" sì su "+s+" dispositivi":"nessuna visualizzazione"})})}
+  h+='</div>';
+  if(A.err.prot)h+='<p class="muted" style="margin-top:10px">Per vedere anche il test Garanzia Ausilio esegui <span class="mono">supabase/admin_analytics.sql</span> nel SQL Editor di Supabase.</p>';
+  /* ----- Google Analytics ----- */
+  h+='<div class="a-sec"><h2>Visite al sito <span class="a-src">Google Analytics</span></h2>'+(A.ga&&A.ga.realtime!=null?'<span class="live"><i></i><b style="color:var(--ink)">'+A.ga.realtime+'</b> utenti sul sito negli ultimi 30 minuti</span>':'')+'</div>';
+  if(!A.ga)h+=gaSetup(A.err.ga);
+  else{var G=A.ga,gm={};(G.weekly||[]).forEach(function(r){gm[isoWeekKey(r.isoYearIsoWeek)]=r});
+    var gv=function(k,f){return weeks.map(function(w){var r=gm[w];return r?(f?f(r[k]):r[k]):(Object.keys(gm).length?0:null)})};
+    var au=gv("activeUsers");
+    h+='<p class="muted" style="margin:-4px 0 12px">Conta solo chi ha accettato i cookie, quindi i numeri reali sono più alti. Google Analytics può impiegare fino a 24–48 ore a consolidare i dati.</p><div class="charts">'+
+      chart(weeks,au,{title:"Utenti attivi"})+
+      chart(weeks,gv("newUsers"),{title:"Nuovi visitatori"})+
+      chart(weeks,gv("sessions"),{title:"Visite (sessioni)"})+
+      chart(weeks,gv("screenPageViews"),{title:"Pagine viste"})+
+      chart(weeks,gv("engagementRate",function(v){return v*100}),{title:"Tasso di coinvolgimento",fmt:"pct",line:true,note:"Visite durate più di 10 secondi o con più pagine"})+
+      chart(weeks,gv("averageSessionDuration"),{title:"Durata media della visita",fmt:"dur",line:true})+
+      chart(weeks,weeks.map(function(w,i){return au[i]?100*req[i]/au[i]:null}),{title:"Richieste transfer ogni 100 visitatori",fmt:"",line:true,note:"Richieste (Supabase) divise per utenti attivi (Analytics)",extra:weeks.map(function(w,i){return req[i]+" richieste, "+(au[i]||0)+" visitatori"})});
+    var em={};(G.events||[]).forEach(function(r){var k=isoWeekKey(r.isoYearIsoWeek);(em[r.eventName]=em[r.eventName]||{})[k]=r.eventCount});
+    Object.keys(EVN).filter(function(e){return em[e]}).forEach(function(e){h+=chart(weeks,weeks.map(function(w){return em[e][w]||0}),{title:EVN[e],note:"Evento Google Analytics "+e})});
+    h+='</div><div class="two" style="margin-top:14px">'+
+      '<div class="panel sec"><h3>Da dove arrivano le visite</h3>'+((G.channels||[]).length?bars(G.channels.map(function(r){return[CHN[r.sessionDefaultChannelGroup]||r.sessionDefaultChannelGroup,r.sessions]})):'<p class="muted">Ancora nessun dato.</p>')+'</div>'+
+      '<div class="panel sec"><h3>Pagine più viste</h3>'+((G.pages||[]).length?bars(G.pages.map(function(r){return[r.pagePath,r.screenPageViews]})):'<p class="muted">Ancora nessun dato.</p>')+'</div>'+
+      '<div class="panel sec"><h3>Dispositivi</h3>'+((G.devices||[]).length?bars(G.devices.map(function(r){return[DEV[r.deviceCategory]||r.deviceCategory,r.activeUsers]})):'<p class="muted">Ancora nessun dato.</p>')+'</div>'+
+      '<p class="muted" style="align-self:end">Queste tre classifiche riguardano tutto il periodo scelto.</p></div>'}
+  $("abody").innerHTML=h}
+
+function gaSetup(e){e=e||{};var k=e.kind;
+  var why=k==="not_configured"?"La funzione è attiva ma mancano le credenziali di Google.":k==="ga_error"?"Google Analytics ha risposto con un errore: "+esc(e.msg):k==="server_error"?"Errore nella funzione: "+esc(e.msg):k==="not_allowed"?"Questo account non è admin.":"La funzione che legge Google Analytics non è ancora attiva su Supabase.";
+  return'<div class="panel setup"><b>'+why+'</b><p class="muted" style="margin:0">Una pagina statica non può leggere Google Analytics da sola: serve una piccola funzione su Supabase con una chiave di sola lettura. Si configura una volta:</p><ol>'+
+    '<li>In Google Cloud crea un <b>service account</b>, attiva la <b>Google Analytics Data API</b> e scarica la chiave in formato JSON.</li>'+
+    '<li>In Google Analytics → Amministrazione → <b>Gestione accessi alla proprietà</b>, aggiungi l’email del service account come <b>Visualizzatore</b>.</li>'+
+    '<li>In Supabase → Edge Functions → Secrets aggiungi <code>GA_PROPERTY_ID</code> (il numero della proprietà, in Amministrazione → Dettagli proprietà) e <code>GA_SERVICE_ACCOUNT</code> (tutto il contenuto del file JSON).</li>'+
+    '<li>Pubblica la funzione <code>admin-ga</code> dal file <span class="mono">supabase/functions/admin-ga/index.ts</span>.</li></ol></div>'}
+
+$("a-weeks").addEventListener("click",function(e){var b=e.target.closest("[data-w]");if(!b)return;A.weeks=+b.dataset.w;loadAn()});
+(function(){var tip=$("tip");
+  document.addEventListener("mousemove",function(e){var t=e.target.closest&&e.target.closest("[data-tip]");
+    if(!t){tip.hidden=true;return}tip.innerHTML=t.getAttribute("data-tip");tip.hidden=false;
+    var x=e.clientX+14,y=e.clientY+14,w=tip.offsetWidth,hh=tip.offsetHeight;
+    if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+hh>innerHeight-8)y=e.clientY-hh-14;tip.style.left=x+"px";tip.style.top=y+"px"});
+  document.addEventListener("scroll",function(){tip.hidden=true},true)})();
 
 /* ---------- CSV export (only what is currently filtered) ---------- */
 $("btn-csv").addEventListener("click",function(){
