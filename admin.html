@@ -618,7 +618,8 @@ function renderAn(){
   h+='<div class="a-sec"><h2>Visite al sito <span class="a-src">Google Analytics</span></h2>'+(A.ga&&A.ga.realtime!=null?'<span class="live"><i></i><b style="color:var(--ink)">'+A.ga.realtime+'</b> utenti sul sito negli ultimi 30 minuti</span>':'')+'</div>';
   if(!A.ga)h+=gaSetup(A.err.ga);
   else{var G=A.ga,gm={};(G.weekly||[]).forEach(function(r){gm[isoWeekKey(r.isoYearIsoWeek)]=r});
-    var gv=function(k,f){return weeks.map(function(w){var r=gm[w];return r?(f?f(r[k]):r[k]):(Object.keys(gm).length?0:null)})};
+    var first=Object.keys(gm).sort()[0]||"9999";
+    var gv=function(k,f){return weeks.map(function(w){var r=gm[w];return r?(f?f(r[k]):r[k]):(w<first?null:0)})};
     var au=gv("activeUsers");
     h+='<p class="muted" style="margin:-4px 0 12px">Conta solo chi ha accettato i cookie, quindi i numeri reali sono più alti. Google Analytics può impiegare fino a 24–48 ore a consolidare i dati.</p><div class="charts">'+
       chart(weeks,au,{title:"Utenti attivi"})+
