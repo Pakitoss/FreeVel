@@ -2068,6 +2068,7 @@ window.FREEVEL_CONFIG = {
   saveTransfersToSupabase: true,  // salva una copia di ogni richiesta nella tabella transfer_requests
   protectionPrice: 5,              // prezzo (€) mostrato nel test "Garanzia Ausilio": cambialo per testare altri prezzi
   saveProtectionToSupabase: true, // conta visualizzazioni e clic nella tabella protection_interest
+  countVisits: true,              // contatore visite anonimo senza cookie (tabella page_visits): conta anche chi rifiuta i cookie
   // Google Analytics 4 e Google Tag Manager. Si attivano SOLO dopo che l'utente accetta i cookie.
   // Usa UNO dei due: con GTM, configura GA4 dentro GTM e lascia gaId vuoto (altrimenti conti tutto due volte).
   gaId:  "G-W5VBKQEW7G",   // ← ID di misurazione GA4, es. "G-AB12CD34EF"
@@ -2128,6 +2129,35 @@ window.FREEVEL_CONFIG = {
     document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("#pdf,#c-pdf");
       if(t)FV_track(t.id==="pdf"?"card_pdf_download":"claim_pdf_download")});
   });
+})();
+</script>
+<script>
+/* ================= ANONYMOUS VISIT COUNTER (no cookies) =================
+   Counts every visit, also from people who reject cookies, so the numbers are complete.
+   Nothing is stored on the device (no cookie, no localStorage) and no identifier is sent:
+   only the page, whether it is the first page of the visit, the referring domain (e.g. facebook.com),
+   the utm_* parameters of the link, the screen type and the language. The request carries only the
+   public Supabase key, never the signed-in user's token. Table: supabase/page_visits.sql (insert only). */
+(function(){
+  var cfg=window.FREEVEL_CONFIG||{};if(cfg.countVisits===false)return;
+  var h=location.hostname;if(location.protocol==="file:"||h==="localhost"||h==="127.0.0.1"||navigator.webdriver)return;
+  var URL_="https://jbyyrkzheykgfwkdfcuy.supabase.co/rest/v1/page_visits",KEY="sb_publishable_wSr4GS-PhUb1MbVZZPGv8g_tNSVg-fj";
+  var q=new URLSearchParams(location.search),first=true,last=null;
+  function cut(v,n){v=(v||"").trim().toLowerCase();return v?v.slice(0,n):null}
+  var ref=null;try{var r=document.referrer&&new URL(document.referrer).hostname.replace(/^(www|m|l|lm|mobile)\./,"");if(r&&r!==h)ref=cut(r,100)}catch(e){}
+  /* Facebook's in-app browser often sends no referrer: its fbclid parameter only tells us the click came from Facebook (the id itself is never sent) */
+  var src=cut(q.get("utm_source"),60)||(!ref&&q.has("fbclid")?"facebook":null);
+  var w=Math.min(screen.width||innerWidth,innerWidth||screen.width),dev=w<600?"mobile":w<1025?"tablet":"desktop";
+  function pageName(){var x=location.hash.replace("#","");if(/[=&?%]/.test(x))return"auth"; /* sign-in links carry tokens in the hash: never send them */
+    return((x||"home").replace(/^claim-.*/,"claim").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,40))||"home"}
+  function send(){var p=pageName();if(p==="cookie-settings"||p===last)return;last=p;
+    var row={page:p,landing:first,device:dev,lang:(window.FV&&FV.lang==="it")?"it":"en"};
+    if(first){row.referrer=ref;row.utm_source=src;row.utm_medium=cut(q.get("utm_medium"),60);row.utm_campaign=cut(q.get("utm_campaign"),80)}
+    first=false;
+    try{fetch(URL_,{method:"POST",keepalive:true,credentials:"omit",referrerPolicy:"no-referrer",
+      headers:{apikey:KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)}).catch(function(){})}catch(e){}}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",send);else send();
+  window.addEventListener("hashchange",send);
 })();
 </script>
 <script>

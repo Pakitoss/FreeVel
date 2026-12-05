@@ -522,7 +522,7 @@ function renderFb(){
   '</tbody></table></div>'}
 
 /* ---------- "Analitiche" page: weekly trends from Supabase and Google Analytics ---------- */
-var A={weeks:12,timer:null,busy:false,sb:null,ga:null,prot:null,err:{}};
+var A={weeks:12,timer:null,busy:false,sb:null,ga:null,prot:null,vis:null,err:{}};
 var EVN={transfer_request:"Richieste transfer inviate",card_complete:"Schede ausilio completate",quick_card_created:"Schede rapide create",feedback_sent:"Feedback inviati",quick_feedback:"Feedback rapidi",card_pdf_download:"PDF scheda scaricati",claim_pdf_download:"PDF reclamo scaricati",airline_fit_check:"Controlli compagnia aerea",reminder_added:"Promemoria aggiunti"};
 var CHN={"Direct":"Diretto","Organic Search":"Ricerca organica","Organic Social":"Social (organico)","Paid Social":"Social a pagamento","Referral":"Altri siti","Email":"Email","Paid Search":"Ricerca a pagamento","Unassigned":"Non assegnato","Organic Video":"Video","Display":"Display","Cross-network":"Cross-network"};
 var DEV={desktop:"Computer",mobile:"Telefono",tablet:"Tablet"};
@@ -559,6 +559,42 @@ function chart(weeks,vals,o){o=o||{};var W=420,H=150,L=34,R=6,T=8,B=22,iw=W-L-R,
   var tbl='<details><summary>Vedi i numeri</summary><table><thead><tr><th>Settimana</th><th>Valore</th></tr></thead><tbody>'+weeks.map(function(w,i){return'<tr><td>'+wLabel(w,true)+'</td><td class="mono">'+nf(vals[i],o.fmt)+'</td></tr>'}).reverse().join("")+'</tbody></table></details>';
   return'<div class="panel chart"><h3>'+esc(o.title)+'</h3><div class="big"><b>'+nf(last,o.fmt)+'</b>'+d+'</div>'+(o.note?'<span class="muted" style="font-size:13px">'+esc(o.note)+'</span>':'')+
     '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.title)+' per settimana">'+g+marks+hits+xl+'</svg>'+tbl+'</div>'}
+/* Daily bar chart (last N days) for the anonymous visit counter */
+function dayChart(rows,key,title,note){var W=420,H=150,L=34,R=6,T=8,B=22,iw=W-L-R,ih=H-T-B,n=rows.length;if(!n)return"";
+  var vals=rows.map(function(r){return+r[key]||0}),max=Math.max.apply(null,vals.concat([1])),step=niceStep(max),top=Math.ceil(max/step)*step||1;
+  var y=function(v){return T+ih-ih*v/top},cw=iw/n,bw=Math.max(3,Math.min(22,cw*.62)),g="",xl="",marks="",hits="",every=Math.ceil(n/7);
+  for(var t=0;t<=top+1e-9;t+=step)g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(t)+'" y2="'+y(t)+'"/><text x="'+(L-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+nf(t)+'</text>';
+  rows.forEach(function(r,i){var cx=L+cw*i+cw/2,v=vals[i],cur=i===n-1,d=new Date(r.day+"T12:00:00");
+    if((n-1-i)%every===0)xl+='<text x="'+cx+'" y="'+(H-6)+'" text-anchor="middle">'+d.toLocaleDateString("it-IT",{day:"numeric",month:"short"})+'</text>';
+    if(v>0){var hh=Math.max(2,ih*v/top),x=cx-bw/2,yy=T+ih-hh,rr=Math.min(3,bw/2,hh);
+      marks+='<path class="bx'+(cur?" now":"")+'" d="M'+x+','+(T+ih)+'V'+(yy+rr)+'Q'+x+','+yy+' '+(x+rr)+','+yy+'H'+(x+bw-rr)+'Q'+(x+bw)+','+yy+' '+(x+bw)+','+(yy+rr)+'V'+(T+ih)+'Z"/>'}
+    var tip='<b>'+d.toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"})+(cur?' (oggi)':'')+'</b><br>Visite: <b>'+r.visits+'</b><br>Pagine viste: <b>'+r.views+'</b>';
+    hits+='<rect class="hit" x="'+(L+cw*i)+'" y="'+T+'" width="'+cw+'" height="'+ih+'" data-tip="'+esc(tip)+'"/><line class="hl" x1="'+cx+'" x2="'+cx+'" y1="'+T+'" y2="'+(T+ih)+'"/>'});
+  var tbl='<details><summary>Vedi i numeri</summary><table><thead><tr><th>Giorno</th><th>Visite</th><th>Pagine viste</th></tr></thead><tbody>'+rows.slice().reverse().map(function(r){return'<tr><td>'+new Date(r.day+"T12:00:00").toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"})+'</td><td class="mono">'+r.visits+'</td><td class="mono">'+r.views+'</td></tr>'}).join("")+'</tbody></table></details>';
+  return'<div class="panel chart"><h3>'+esc(title)+'</h3><div class="big"><b>'+vals[n-1]+'</b><span class="delta">oggi · ieri '+(n>1?vals[n-2]:0)+'</span></div>'+(note?'<span class="muted" style="font-size:13px">'+esc(note)+'</span>':'')+
+    '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(title)+' per giorno">'+g+marks+hits+xl+'</svg>'+tbl+'</div>'}
+var SRC={diretto:"Diretto (link copiato, app, segnalibro)",facebook:"Facebook",instagram:"Instagram",whatsapp:"WhatsApp",linkedin:"LinkedIn",x:"X / Twitter",google:"Google",bing:"Bing"};
+var DEVV={mobile:"Telefono",tablet:"Tablet",desktop:"Computer",sconosciuto:"Sconosciuto"};
+function visSection(weeks){var V=A.vis,h='<div class="a-sec"><h2>Visite al sito <span class="a-src">Contatore anonimo</span></h2>'+
+    (V&&V.totals?'<span class="live"><i></i><b style="color:var(--ink)">'+V.totals.live_views+'</b> pagine viste negli ultimi 30 minuti</span>':'')+'</div>';
+  if(!V){return h+'<div class="panel setup"><b>Il contatore di visite non è ancora attivo sul database.</b><p class="muted" style="margin:0">Esegui <span class="mono">supabase/page_visits.sql</span> nel SQL Editor di Supabase (una volta sola).</p></div>'}
+  var T_=V.totals||{},daily=V.daily||[],wm={};
+  daily.forEach(function(r){var k=weekKey(r.day+"T12:00:00");wm[k]=(wm[k]||0)+(+r.visits||0)});
+  h+='<p class="muted" style="margin:-4px 0 12px">Conta <b>tutte</b> le visite, anche di chi rifiuta i cookie: non usa cookie e non salva IP né identificativi, quindi non distingue chi torna più volte. Una visita è un’apertura del sito; le pagine viste includono i cambi di sezione.</p>'+
+    '<div class="kpis">'+
+    '<div class="panel kpi"><span>Visite oggi</span><b>'+(T_.today_visits||0)+'</b><small>'+(T_.today_views||0)+' pagine viste</small></div>'+
+    '<div class="panel kpi"><span>Visite ultimi 7 giorni</span><b>'+(T_.week_visits||0)+'</b><small>oggi compreso</small></div>'+
+    '<div class="panel kpi"><span>Visite nel periodo</span><b>'+(T_.visits||0)+'</b><small>'+(T_.views||0)+' pagine viste in '+V.days+' giorni</small></div></div>';
+  h+='<div class="charts">'+dayChart(daily.slice(-30),"visits","Visite al giorno","Ultimi 30 giorni, ora italiana")+
+    dayChart(daily.slice(-30),"views","Pagine viste al giorno","Ultimi 30 giorni")+
+    chart(weeks,weeks.map(function(w){return wm[w]||0}),{title:"Visite a settimana",note:"Contatore anonimo"})+'</div>';
+  var camp=(V.campaigns||[]);
+  h+='<div class="two" style="margin-top:14px">'+
+    '<div class="panel sec"><h3>Da dove arrivano le visite</h3>'+((V.sources||[]).length?bars(V.sources.map(function(r){return[SRC[r.source]||r.source,r.visits]})):'<p class="muted">Ancora nessun dato.</p>')+'</div>'+
+    '<div class="panel sec"><h3>Pagine più viste</h3>'+((V.pages||[]).length?bars(V.pages.map(function(r){return["#"+r.page,r.views]})):'<p class="muted">Ancora nessun dato.</p>')+'</div>'+
+    '<div class="panel sec"><h3>Campagne (link con utm)</h3>'+(camp.length?'<table><thead><tr><th>Campagna</th><th>Fonte</th><th>Visite</th><th>Ultima</th></tr></thead><tbody>'+camp.map(function(c){return'<tr><td>'+esc(c.campaign)+'</td><td>'+esc([c.source,c.medium].filter(Boolean).join(" / "))+'</td><td class="mono">'+c.visits+'</td><td class="mono">'+new Date(c.last).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</td></tr>'}).join("")+'</tbody></table>':'<p class="muted">Nessuna visita da link con utm_campaign nel periodo.</p>')+'</div>'+
+    '<div class="panel sec"><h3>Dispositivi</h3>'+((V.devices||[]).length?bars(V.devices.map(function(r){return[DEVV[r.device]||r.device,r.visits]})):'<p class="muted">Ancora nessun dato.</p>')+'</div></div>';
+  return h}
 function niceStep(max){var raw=max/3,p=Math.pow(10,Math.floor(Math.log10(raw||1))),m=raw/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p||1}
 
 async function loadAn(){
@@ -571,11 +607,13 @@ async function loadAn(){
     sb.from("feedback").select("created_at,rating").order("created_at",{ascending:false}).limit(5000),
     sb.from("transfer_requests").select("created_at,status").order("created_at",{ascending:false}).limit(5000),
     sb.rpc("admin_protection_weekly",{weeks:A.weeks}),
-    sb.functions.invoke("admin-ga",{body:{weeks:A.weeks}}).catch(function(e){return{error:e}})]);
+    sb.functions.invoke("admin-ga",{body:{weeks:A.weeks}}).catch(function(e){return{error:e}}),
+    sb.rpc("admin_visits",{days:A.weeks*7})]);
   A.err={};
   A.sb={users:r[0].data||[],sheets:r[1].data||[],fb:r[2].data||[],req:r[3].data||[]};
   if(r[0].error||r[1].error||r[2].error)A.err.sb=true;
   A.prot=r[4].error?null:(r[4].data||[]);if(r[4].error)A.err.prot=true;
+  A.vis=r[6].error?null:r[6].data;if(r[6].error)A.err.vis=true;
   var g=r[5];A.ga=null;
   if(g.error)A.err.ga={kind:"not_deployed",msg:(g.error&&g.error.message)||""};
   else if(g.data&&g.data.error)A.err.ga={kind:g.data.error,msg:g.data.message||""};
@@ -614,8 +652,10 @@ function renderAn(){
     h+=chart(weeks,shown.map(function(s,i){return s?100*yes[i]/s:null}),{title:"Adesione Garanzia Ausilio",fmt:"pct",line:true,note:"Dispositivi che dicono sì su quelli che vedono l'offerta",extra:shown.map(function(s,i){return s?yes[i]+" sì su "+s+" dispositivi":"nessuna visualizzazione"})})}
   h+='</div>';
   if(A.err.prot)h+='<p class="muted" style="margin-top:10px">Per vedere anche il test Garanzia Ausilio esegui <span class="mono">supabase/admin_analytics.sql</span> nel SQL Editor di Supabase.</p>';
+  /* ----- Anonymous visit counter (Supabase, no cookies) ----- */
+  h+=visSection(weeks);
   /* ----- Google Analytics ----- */
-  h+='<div class="a-sec"><h2>Visite al sito <span class="a-src">Google Analytics</span></h2>'+(A.ga&&A.ga.realtime!=null?'<span class="live"><i></i><b style="color:var(--ink)">'+A.ga.realtime+'</b> utenti sul sito negli ultimi 30 minuti</span>':'')+'</div>';
+  h+='<div class="a-sec"><h2>Visite e uso delle funzioni <span class="a-src">Google Analytics</span></h2>'+(A.ga&&A.ga.realtime!=null?'<span class="live"><i></i><b style="color:var(--ink)">'+A.ga.realtime+'</b> utenti sul sito negli ultimi 30 minuti</span>':'')+'</div>';
   if(!A.ga)h+=gaSetup(A.err.ga);
   else{var G=A.ga,gm={};(G.weekly||[]).forEach(function(r){gm[isoWeekKey(r.isoYearIsoWeek)]=r});
     var first=Object.keys(gm).sort()[0]||"9999";
