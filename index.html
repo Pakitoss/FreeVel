@@ -776,7 +776,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 .doc-t span{font-size:14px;color:var(--muted)}
 .doc-go{font-size:22px;font-weight:700}
 a.doc-tile{text-decoration:none}
-.card-page{display:grid;grid-template-columns:minmax(0,640px) minmax(260px,1fr);grid-template-rows:auto auto auto 1fr;grid-template-areas:"sheet act" "sheet stride" "sheet prot" "sheet fix";gap:16px 24px;align-items:start}
+.card-page{display:grid;grid-template-columns:minmax(0,640px) minmax(260px,1fr);grid-template-rows:auto 1fr;grid-template-areas:"sheet act" "sheet stride";gap:16px 24px;align-items:start}
 .card-page>.sheet{grid-area:sheet}
 .card-act{grid-area:act}
 .card-fix{grid-area:fix;display:grid;gap:6px}
@@ -814,7 +814,7 @@ a.doc-tile{text-decoration:none}
 .stride .btn{justify-self:start}
 .stride .stride-by{font-size:13px;color:var(--muted)}
 @media (max-width:900px){
-  .card-page{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"act" "stride" "prot" "sheet" "fix"}
+  .card-page{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"act" "stride" "sheet"}
   .stack-actions{grid-template-columns:1fr 1fr}
   .stack-actions .btn:first-child{grid-column:1/-1}
 }
@@ -1470,39 +1470,6 @@ nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shado
         <a class="btn" data-partner="stride" data-place="scheda" href="https://uni-project-omega.vercel.app/" target="_blank" rel="noopener sponsored"><span>Protect your flight with Stride</span> <span aria-hidden="true">→</span></a>
         <p class="stride-by">FreeVel partner: if you use Stride from this link, we may receive a commission.</p>
       </section>
-      <section class="panel protect" id="protect" aria-labelledby="t-protect">
-        <span class="pill warn" style="justify-self:start">Coming soon</span>
-        <h2 id="t-protect">Protect your wheelchair on this trip</h2>
-        <p class="note" style="margin:0">If the airline damages or loses your wheelchair, it refunds at most about €1,800. A power wheelchair can cost much more. The Wheelchair Guarantee would pay for the repair or a replacement, and a loan wheelchair while you wait.</p>
-        <p class="prot-price" id="prot-price"></p>
-        <div class="actions" id="prot-ask">
-          <button class="btn sign" type="button" id="prot-yes"></button>
-          <button class="btn ghost" type="button" id="prot-no">No thanks</button>
-        </div>
-        <div id="prot-thanks" hidden>
-          <p style="margin:0 0 8px"><b>Thank you!</b> The guarantee is not available yet, so nothing has been charged. Leave your email and we will tell you when it launches.</p>
-          <div class="row" style="align-items:end">
-            <label class="f">Email (optional)<input id="prot-email" type="email" autocomplete="email" inputmode="email"></label>
-            <button class="btn small" type="button" id="prot-send">Notify me</button>
-          </div>
-          <p class="note" style="margin:6px 0 0">We use your email only to tell you when the guarantee launches. <a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a></p>
-        </div>
-        <div id="prot-why" hidden>
-          <p style="margin:0 0 8px">Thanks for telling us. What is the main reason?</p>
-          <div class="chips" role="group" aria-label="Main reason">
-            <button class="btn small ghost" type="button" data-why="price" aria-pressed="false">Too expensive</button>
-            <button class="btn small ghost" type="button" data-why="insured" aria-pressed="false">I already have insurance</button>
-            <button class="btn small ghost" type="button" data-why="no_need" aria-pressed="false">I don't need it</button>
-            <button class="btn small ghost" type="button" data-why="trust" aria-pressed="false">I don't trust it yet</button>
-          </div>
-        </div>
-        <p class="note" id="prot-msg" aria-live="polite" style="margin:0"></p>
-      </section>
-      <div class="panel card-fix">
-        <b>Something wrong on the sheet?</b>
-        <p class="note">It is built from your profile and your current trip.</p>
-        <div class="actions"><a class="btn small ghost" href="#profile">Edit profile</a><a class="btn small ghost" href="#tform">Edit trip</a></div>
-      </div>
   </div>
 </section>
 
@@ -3673,7 +3640,7 @@ function renderProt(){if(!$("protect"))return;
   $("prot-ask").hidden=!!PROT.answer;$("prot-thanks").hidden=PROT.answer!=="yes"||!!PROT.email;$("prot-why").hidden=PROT.answer!=="no"||!!PROT.reason;
   $("prot-msg").textContent=PROT.email?T("Done: we will email you when the guarantee launches."):PROT.reason?T("Thanks, this helps us decide what to build."):"";
   [].forEach.call(document.querySelectorAll("#prot-why [data-why]"),function(b){b.setAttribute("aria-pressed",String(b.dataset.why===PROT.reason))})}
-function protShown(){if(PROT.shown)return;PROT.shown=1;save(PROT_KEY,PROT);protLog("shown")}
+function protShown(){if(!$("protect")||PROT.shown)return;PROT.shown=1;save(PROT_KEY,PROT);protLog("shown")}
 (function(){if(!$("protect"))return;
   $("prot-yes").onclick=function(){if(PROT.answer)return;PROT.answer="yes";save(PROT_KEY,PROT);protLog("yes");renderProt();var e=$("prot-email");if(e)e.focus()};
   $("prot-no").onclick=function(){if(PROT.answer)return;PROT.answer="no";save(PROT_KEY,PROT);protLog("no");renderProt()};
