@@ -573,7 +573,7 @@ function visSection(weeks){var V=A.vis,h='<div class="a-sec"><h2>Visite al sito 
   return h}
 /* Partner Stride (team 15): we get 20% of what referred travellers pay in their first 12 months.
    We count views and clicks of the boxes; sign-ups and payments come from Stride's monthly report. */
-var PLACE={scheda:"Scheda (dopo il PDF)",home:"Home (viaggio salvato)",transfer:"Transfer (richiesta inviata)"};
+var PLACE={scheda:"Scheda (dopo il PDF)",home:"Home (viaggio salvato)",transfer:"Transfer (richiesta inviata)",reclamo:"Reclamo danni"};
 function partnerSection(D,weeks){var h='<div class="a-sec"><h2>Partner Stride <span class="a-src">Contatore anonimo</span></h2><span class="muted">Commissione 20% sui pagamenti dei primi 12 mesi</span></div>';
   if(!D||!D.totals)return h+'<div class="panel setup"><b>Il contatore dei partner non è ancora attivo sul database.</b><p class="muted" style="margin:0">Esegui <span class="mono">supabase/partner_clicks.sql</span> nel SQL Editor di Supabase (una volta sola).</p></div>';
   var t=D.totals,sh=+t.shown||0,cl=+t.clicks||0,wm=D.weekly||{},bp=D.by_placement||[];
