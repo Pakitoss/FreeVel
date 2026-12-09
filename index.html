@@ -802,6 +802,7 @@ a.doc-tile{text-decoration:none}
 .card-page>.stride{grid-area:stride}
 .trip-edit{margin-bottom:18px}
 .fb-cta.stride-cta{margin-top:16px}
+.hero-alt{margin:0;font-size:14px;color:#ffffffb3}.hero-alt a{color:#9fe0d4;font-weight:700}
 .fb-cta.stride-cta .fb-cta-ic{background:var(--info-soft);color:var(--info)}
 .fb-cta .stride-by{font-size:13px;margin-top:4px}
 .stride h2,.stride h3{margin:0;font-size:19px;line-height:1.25}
@@ -1263,11 +1264,6 @@ nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shado
     </form>
   </section>
 
-
-
-
-  </div>
-
   <div class="home-tiles" aria-label="Documents and services">
       <div class="panel meter" id="meter" hidden>
         <div class="meter-top"><span class="muted" style="font-size:14px">Card completeness</span><b id="m-pct">0%</b></div>
@@ -1308,10 +1304,10 @@ nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shado
     <span class="fb-cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5 21 7.5c.9-.3 1.4.8.6 1.3L6.5 17.5 3 15.5Z"/><path d="m9 11-3-4 2-.6 5 2.6"/></svg></span>
     <div class="fb-cta-t">
       <h2 id="t-stride-home">Is your flight delayed or cancelled?</h2>
-      <p>Stride follows your flight and, if something goes wrong, prepares the fix for you to approve with one tap. The first rescue is free.</p>
+      <p>Stride follows your flight and, if something goes wrong, prepares the fix for you to approve with one tap.</p>
       <p class="stride-by">FreeVel partner: if you use Stride from this link, we may receive a commission.</p>
     </div>
-    <a class="btn sign fb-cta-btn" data-partner="stride" data-place="home" href="https://uni-project-omega.vercel.app/" target="_blank" rel="noopener sponsored"><span>Protect your flight free with Stride</span> <span aria-hidden="true">→</span></a>
+    <a class="btn sign fb-cta-btn" data-partner="stride" data-place="home" href="https://uni-project-omega.vercel.app/" target="_blank" rel="noopener sponsored"><span>Protect your flight with Stride</span> <span aria-hidden="true">→</span></a>
   </div>
 </section>
 
@@ -1466,8 +1462,8 @@ nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shado
       <section class="panel stride" id="stride-card" aria-labelledby="t-stride-card">
         <span class="pill" style="justify-self:start">Partner</span>
         <h2 id="t-stride-card">What if your flight is cancelled?</h2>
-        <p>Stride watches your flight. If it is delayed or cancelled, it prepares a new flight, a hotel and your refund request. The first rescue is free.</p>
-        <a class="btn" data-partner="stride" data-place="scheda" href="https://uni-project-omega.vercel.app/" target="_blank" rel="noopener sponsored"><span>Protect your flight free with Stride</span> <span aria-hidden="true">→</span></a>
+        <p>Stride watches your flight. If it is delayed or cancelled, it prepares a new flight, a hotel and your refund request.</p>
+        <a class="btn" data-partner="stride" data-place="scheda" href="https://uni-project-omega.vercel.app/" target="_blank" rel="noopener sponsored"><span>Protect your flight with Stride</span> <span aria-hidden="true">→</span></a>
         <p class="stride-by">FreeVel partner: if you use Stride from this link, we may receive a commission.</p>
       </section>
       <section class="panel protect" id="protect" aria-labelledby="t-protect">
@@ -1637,8 +1633,8 @@ nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shado
     <section class="panel stride" id="stride-tr" aria-labelledby="t-stride-tr" hidden>
         <span class="pill" style="justify-self:start">Partner</span>
         <h2 id="t-stride-tr">If your flight is delayed, Stride has your back</h2>
-        <p>Stride follows your flight. If it is delayed or cancelled, it helps you reorganise the trip, transfer included. The first rescue is free.</p>
-        <a class="btn" data-partner="stride" data-place="transfer" href="https://uni-project-omega.vercel.app/" target="_blank" rel="noopener sponsored"><span>Protect your flight free with Stride</span> <span aria-hidden="true">→</span></a>
+        <p>Stride follows your flight. If it is delayed or cancelled, it helps you reorganise the trip, transfer included.</p>
+        <a class="btn" data-partner="stride" data-place="transfer" href="https://uni-project-omega.vercel.app/" target="_blank" rel="noopener sponsored"><span>Protect your flight with Stride</span> <span aria-hidden="true">→</span></a>
         <p class="stride-by">FreeVel partner: if you use Stride from this link, we may receive a commission.</p>
       </section>
 
@@ -2039,6 +2035,16 @@ nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shado
       <p class="note" id="c-msg">Send the letter by email and attach the PDF. Also attach a copy of the PIR, the wheelchair tag and any repair quote.</p>
       <textarea class="copybox" id="c-copybox" readonly hidden aria-label="Claim letter text"></textarea>
     </aside>
+  </div>
+  <!-- Partner Stride (team 15): same box as on the home, placement "reclamo" -->
+  <div class="fb-cta stride-cta" aria-labelledby="t-stride-claim">
+    <span class="fb-cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5 21 7.5c.9-.3 1.4.8.6 1.3L6.5 17.5 3 15.5Z"/><path d="m9 11-3-4 2-.6 5 2.6"/></svg></span>
+    <div class="fb-cta-t">
+      <h2 id="t-stride-claim">On your next trip, protect your flight too</h2>
+      <p>Stride watches your flight. If it is delayed or cancelled, it prepares a new flight, a hotel and your refund request.</p>
+      <p class="stride-by">FreeVel partner: if you use Stride from this link, we may receive a commission.</p>
+    </div>
+    <a class="btn sign fb-cta-btn" data-partner="stride" data-place="reclamo" href="https://uni-project-omega.vercel.app/" target="_blank" rel="noopener sponsored"><span>Protect your flight with Stride</span> <span aria-hidden="true">→</span></a>
   </div>
 </section>
 
@@ -2443,6 +2449,15 @@ var FV_IT = /*DICT*/{
 "Your wheelchair card, ready for check-in": "La scheda della tua carrozzina, pronta per il check-in",
 "Weight and size in one PDF with a QR code for airport and airline staff": "Peso e misure in un PDF con QR code per il personale dell'aeroporto e della compagnia aerea",
 "1 Profile": "1 Profilo",
+"1 Your wheelchair": "1 La tua carrozzina",
+"2 Card ready": "2 Scheda pronta",
+"3 Show it at check-in": "3 Mostrala al check-in",
+"Start here": "Inizia da qui",
+"Create your wheelchair card": "Crea la scheda della tua carrozzina",
+"3 questions, 2 minutes, no account needed": "3 domande, 2 minuti, senza account",
+"Create my card": "Crea la mia scheda",
+"Your card is ready": "La tua scheda è pronta",
+"Open my card": "Apri la mia scheda",
 "2 Flight": "2 Volo",
 "3 Show at check-in": "3 Mostra al check-in",
 "Start here": "Inizia da qui",
@@ -3078,13 +3093,14 @@ var FV_IT = /*DICT*/{
 "Print the sticker": "Stampa l'adesivo",
 "Scan me to fill in the wheelchair data": "Inquadrami per compilare i dati della carrozzina",
 "What if your flight is cancelled?": "E se il volo salta?",
-"Stride watches your flight. If it is delayed or cancelled, it prepares a new flight, a hotel and your refund request. The first rescue is free.": "Stride controlla il tuo volo. Se c'è un ritardo o una cancellazione ti prepara nuovo volo, hotel e richiesta di rimborso. Il primo aiuto è gratis.",
-"Protect your flight free with Stride": "Proteggi il volo gratis con Stride",
+"Stride watches your flight. If it is delayed or cancelled, it prepares a new flight, a hotel and your refund request.": "Stride controlla il tuo volo. Se c'è un ritardo o una cancellazione ti prepara nuovo volo, hotel e richiesta di rimborso.",
+"Protect your flight with Stride": "Proteggi il volo con Stride",
 "FreeVel partner: if you use Stride from this link, we may receive a commission.": "Partner di FreeVel: se usi Stride da questo link possiamo ricevere una commissione.",
+"On your next trip, protect your flight too": "Al prossimo viaggio, proteggi anche il volo",
 "Is your flight delayed or cancelled?": "Volo in ritardo o cancellato?",
-"Stride follows your flight and, if something goes wrong, prepares the fix for you to approve with one tap. The first rescue is free.": "Stride segue il tuo volo e, se qualcosa va storto, ti prepara la soluzione da approvare con un tocco. Il primo aiuto è gratis.",
+"Stride follows your flight and, if something goes wrong, prepares the fix for you to approve with one tap.": "Stride segue il tuo volo e, se qualcosa va storto, ti prepara la soluzione da approvare con un tocco.",
 "If your flight is delayed, Stride has your back": "Se il volo ritarda, c'è Stride",
-"Stride follows your flight. If it is delayed or cancelled, it helps you reorganise the trip, transfer included. The first rescue is free.": "Stride segue il tuo volo. Se ritarda o viene cancellato, ti aiuta a riorganizzare il viaggio, transfer compreso. Il primo aiuto è gratis."
+"Stride follows your flight. If it is delayed or cancelled, it helps you reorganise the trip, transfer included.": "Stride segue il tuo volo. Se ritarda o viene cancellato, ti aiuta a riorganizzare il viaggio, transfer compreso."
 }/*END*/;
 (function(){
   var KEY="freevel_lang",D=FV_IT;
@@ -3269,7 +3285,7 @@ function battUI(){if(!powered())return"";var t=BT[S.bt]?T(BT[S.bt][1]):"";
 window.FV_showCheckin=function(){if(location.hash!=="#card")location.hash="card";
   setTimeout(function(){var b=$("sheet-qr-btn");if(b&&b.getAttribute("aria-expanded")!=="true")b.click()},120)};
 
-var HERO_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5 21 7.5c.9-.3 1.4.8.6 1.3L6.5 17.5 3 15.5Z"/><path d="m9 11-3-4 2-.6 5 2.6"/></svg>';
+var HERO_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="11" cy="10.6" r=".9" fill="currentColor" stroke="none"/><path d="M11 12.4v2.6h3l1.4 2.3"/><path d="M9.6 13.8a2.6 2.6 0 1 0 3.8 3"/></svg>';
 function renderHero(){var box=$("hero"),lede=$("hello-hi");if(!box)return;
   /* the title says what FreeVel does; the traveller's name lives on the card itself */
   /* heading: words float in one by one, "check-in" shimmers; rebuilt only when the language changes */
@@ -3281,20 +3297,18 @@ function renderHero(){var box=$("hero"),lede=$("hello-hi");if(!box)return;
     lede.classList.remove("lede-fade");void lede.offsetWidth;lede.classList.add("lede-fade")}
   var prof=profReady(),
       trip=["airline","flight","date"].every(function(k){return String(S[k]||"").trim()});
-  var steps='<ol class="hero-steps"><li class="'+(prof?'done':'')+'">'+T("1 Profile")+'</li><li class="'+(trip?'done':'')+'">'+T("2 Flight")+'</li><li>'+T("3 Show at check-in")+'</li></ol>';
-  var ck=$("checkin");if(ck)ck.hidden=!prof;
-  /* one clear starting point: the New trip button appears once the profile exists */
-  var tt=$("trip-toggle");if(tt)tt.hidden=!prof;if(!prof&&$("tform"))$("tform").hidden=true;
+  /* Dec 2026: the hero is about creating the card (no flight needed). The sign-up block is no longer on the home:
+     the account lives in My profile, linked from the hero. */
+  var steps='<ol class="hero-steps"><li class="'+(prof?'done':'')+'">'+T("1 Your wheelchair")+'</li><li class="'+(prof?'done':'')+'">'+T("2 Card ready")+'</li><li>'+T("3 Show it at check-in")+'</li></ol>';
   box.classList.toggle("hero-start",!prof);
   var GO='<span class="hero-go" aria-hidden="true">→</span>';
-  var hs=$("home-signup"),showSignup=!prof&&!window.FV_signedIn;
-  if(hs)hs.hidden=!showSignup;box.hidden=showSignup;
-  if(!prof){box.classList.remove("hero-start");box.innerHTML='<p class="hero-k">'+T("Next step")+'</p><a class="hero-box is-link" href="#card"><span class="hero-ic">'+HERO_IC+'</span><div><b>'+T("Complete your card")+'</b><small>'+T("Three questions on the My card page")+'</small></div>'+GO+'</a>'+steps+
-    '<div class="hero-cta"><a class="btn sign" href="#card">'+T("Go to My card")+'</a></div>';return}
-  if(!trip){box.innerHTML='<p class="hero-k">'+T("Next step")+'</p><a class="hero-box is-link" href="#tform"><span class="hero-ic">'+HERO_IC+'</span><div><b>'+T("Add your flight")+'</b><small>'+T("Airline, flight number and date")+'</small></div>'+GO+'</a>'+steps+
-    '<div class="hero-cta"><a class="btn sign" href="#tform">'+T("Add flight")+'</a></div>';return}
-  box.innerHTML='<p class="hero-k">'+T("Your next flight")+'</p><div class="hero-box"><span class="hero-ic">'+HERO_IC+'</span><div><b>'+esc(S.airline)+' · '+esc(S.flight)+'</b><small>'+esc(S.date)+(S.route?' · '+esc(S.route):'')+'</small></div></div>'+steps+
-    '<div class="hero-cta"><button class="btn sign" type="button" onclick="FV_showCheckin()">'+T("Show at check-in")+'</button><a class="btn ghost" href="#transfers">'+T("Book a transfer")+'</a></div>'}
+  var hs=$("home-signup");if(hs)hs.hidden=true;box.hidden=false;
+  if(!prof){box.innerHTML='<p class="hero-k">'+T("Start here")+'</p><a class="hero-box is-link" href="#card"><span class="hero-ic">'+HERO_IC+'</span><div><b>'+T("Create your wheelchair card")+'</b><small>'+T("3 questions, 2 minutes, no account needed")+'</small></div>'+GO+'</a>'+steps+
+    '<div class="hero-cta"><a class="btn sign" href="#card">'+T("Create my card")+'</a></div>'+
+    (window.FV_signedIn?'':'<p class="hero-alt">'+T("Already have an account?")+' <a href="#auth-section">'+T("Sign in")+'</a></p>');return}
+  var info=[T(TYPE[S.type||"manual"][1]),S.weight?S.weight+" kg":"",dims()].filter(Boolean).join(" · ");
+  box.innerHTML='<p class="hero-k">'+T("Your card is ready")+'</p><a class="hero-box is-link" href="#card"><span class="hero-ic">'+HERO_IC+'</span><div><b>'+T("Wheelchair handling sheet")+(S.name?' · '+esc(S.name):'')+'</b><small>'+esc(info)+'</small></div>'+GO+'</a>'+steps+
+    '<div class="hero-cta"><button class="btn sign" type="button" onclick="FV_showCheckin()">'+T("Show at check-in")+'</button><a class="btn ghost" href="#card">'+T("Open my card")+'</a></div>'}
 window.addEventListener("fv:lang",renderHero);
 document.addEventListener("DOMContentLoaded",function(){var m=$("bnav-more"),menu=$("bnav-menu");if(!m)return;
   m.onclick=function(){var open=menu.hidden;menu.hidden=!open;m.setAttribute("aria-expanded",open)};

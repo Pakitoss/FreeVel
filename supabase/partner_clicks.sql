@@ -8,18 +8,24 @@
 -- Le registrazioni e i pagamenti li conta Stride e ce li manda ogni mese: confrontali con i clic qui.
 --
 -- Ogni riga è un evento. Nessun identificativo: niente cookie, niente localStorage, niente IP, niente account.
--- Si salvano solo: partner, posizione (scheda | home | transfer), azione, ora, tipo di schermo e lingua.
+-- Si salvano solo: partner, posizione (scheda | home | transfer | reclamo), azione, ora, tipo di schermo e lingua.
 
 create table if not exists public.partner_clicks (
   id          bigint generated always as identity primary key,
   created_at  timestamptz not null default now(),
   partner     text not null check (partner ~ '^[a-z0-9_-]{1,30}$'),
-  placement   text not null check (placement in ('scheda','home','transfer')),
+  placement   text not null check (placement in ('scheda','home','transfer','reclamo')),
   action      text not null check (action in ('shown','click')),
   device      text check (device is null or device in ('mobile','tablet','desktop')),
   lang        text check (lang is null or lang in ('it','en'))
 );
 create index if not exists partner_clicks_created_at_idx on public.partner_clicks (created_at);
+
+-- Posizioni ammesse (aggiornato a dicembre 2026 con "reclamo", la pagina del reclamo danni).
+-- Si riscrive il vincolo così vale anche per chi aveva già creato la tabella.
+alter table public.partner_clicks drop constraint if exists partner_clicks_placement_check;
+alter table public.partner_clicks add constraint partner_clicks_placement_check
+  check (placement in ('scheda','home','transfer','reclamo'));
 
 alter table public.partner_clicks enable row level security;
 
