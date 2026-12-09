@@ -758,6 +758,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
   nav.tabs .k{display:none}
 }
 @media (min-width:1300px){nav.tabs .k{display:none}}
+/* Dec 2026: on wide screens the header uses the whole width (logo far left, profile + language far right),
+   so all five sections fit in one row without scrolling */
+@media (min-width:1300px){.band .wrap{max-width:none}}
+@media (min-width:1300px) and (max-width:1399px){.me-l{display:none}.me{padding:4px}}
 @media (min-width:901px) and (max-width:1299px){.side{top:calc(env(safe-area-inset-top,0px) + 124px)}}
 @media (max-width:1299px){.pz{scroll-margin-top:130px}}
 @media (max-width:480px){.me-l{display:none}.me{padding:4px}}
