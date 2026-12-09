@@ -595,6 +595,20 @@ function visSection(weeks){var V=A.vis,h='<div class="a-sec"><h2>Visite al sito 
     '<div class="panel sec"><h3>Campagne (link con utm)</h3>'+(camp.length?'<table><thead><tr><th>Campagna</th><th>Fonte</th><th>Visite</th><th>Ultima</th></tr></thead><tbody>'+camp.map(function(c){return'<tr><td>'+esc(c.campaign)+'</td><td>'+esc([c.source,c.medium].filter(Boolean).join(" / "))+'</td><td class="mono">'+c.visits+'</td><td class="mono">'+new Date(c.last).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</td></tr>'}).join("")+'</tbody></table>':'<p class="muted">Nessuna visita da link con utm_campaign nel periodo.</p>')+'</div>'+
     '<div class="panel sec"><h3>Dispositivi</h3>'+((V.devices||[]).length?bars(V.devices.map(function(r){return[DEVV[r.device]||r.device,r.visits]})):'<p class="muted">Ancora nessun dato.</p>')+'</div></div>';
   return h}
+function paySection(P,weeks){if(!P||!P.totals)return"";var t=P.totals,sh=+t.shown||0,cl=+t.clicks||0,sk=+t.skips||0,wm=P.weekly||{};
+  var eur=function(x){return(+x).toLocaleString("it-IT",{style:"currency",currency:"EUR"})};
+  var h='<div class="a-sec"><h2>Test “Paga la scheda”</h2><span class="muted">Nessun pagamento reale: il clic viene contato e la scheda è gratis</span></div>';
+  h+='<div class="kpis">'+
+    '<div class="panel kpi"><span>Hanno cliccato “Paga”</span><b>'+cl+'</b><small>dispositivi unici</small></div>'+
+    '<div class="panel kpi"><span>Hanno visto il prezzo</span><b>'+sh+'</b><small>'+(sh?Math.round(100*cl/sh):0)+'% ha cliccato “Paga”</small></div>'+
+    '<div class="panel kpi"><span>Hanno scelto “Non ora”</span><b>'+sk+'</b><small>'+(sh?Math.round(100*sk/sh):0)+'% di chi ha visto il prezzo</small></div>'+
+    '<div class="panel kpi"><span>Incasso potenziale</span><b>'+eur((P.by_price||[]).reduce(function(a,r){return a+(+r.price)*(+r.clicks||0)},0))+'</b><small>se i clic fossero pagamenti</small></div></div>';
+  var cw=weeks.map(function(w){return wm[w]?+wm[w].clicks:0}),sw=weeks.map(function(w){return wm[w]?+wm[w].shown:0});
+  h+='<div class="charts">'+chart(weeks,cw,{title:"Clic su “Paga” a settimana",note:"Dispositivi unici"})+
+    chart(weeks,sw.map(function(s,i){return s?100*cw[i]/s:null}),{title:"Conversione del prezzo",fmt:"pct",line:true,note:"Clic su “Paga” / dispositivi che vedono il prezzo",extra:sw.map(function(s,i){return s?cw[i]+" clic su "+s:"nessuna visualizzazione"})})+'</div>';
+  if((P.by_price||[]).length>1)h+='<div class="panel sec" style="margin-top:14px"><h3>Per prezzo</h3><table><thead><tr><th>Prezzo</th><th>Visto</th><th>Paga</th><th>Conversione</th></tr></thead><tbody>'+
+    P.by_price.map(function(r){return'<tr><td class="mono">'+eur(r.price)+'</td><td class="mono">'+r.shown+'</td><td class="mono">'+r.clicks+'</td><td class="mono">'+(+r.shown?Math.round(100*r.clicks/r.shown)+'%':'–')+'</td></tr>'}).join("")+'</tbody></table></div>';
+  return h}
 function niceStep(max){var raw=max/3,p=Math.pow(10,Math.floor(Math.log10(raw||1))),m=raw/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p||1}
 
 async function loadAn(){
@@ -608,12 +622,14 @@ async function loadAn(){
     sb.from("transfer_requests").select("created_at,status").order("created_at",{ascending:false}).limit(5000),
     sb.rpc("admin_protection_weekly",{weeks:A.weeks}),
     sb.functions.invoke("admin-ga",{body:{weeks:A.weeks}}).catch(function(e){return{error:e}}),
-    sb.rpc("admin_visits",{days:A.weeks*7})]);
+    sb.rpc("admin_visits",{days:A.weeks*7}),
+    sb.rpc("sheet_payment_stats",{weeks:A.weeks})]);
   A.err={};
   A.sb={users:r[0].data||[],sheets:r[1].data||[],fb:r[2].data||[],req:r[3].data||[]};
   if(r[0].error||r[1].error||r[2].error)A.err.sb=true;
   A.prot=r[4].error?null:(r[4].data||[]);if(r[4].error)A.err.prot=true;
   A.vis=r[6].error?null:r[6].data;if(r[6].error)A.err.vis=true;
+  A.pay=r[7].error?null:r[7].data;if(r[7].error)A.err.pay=true;
   var g=r[5];A.ga=null;
   if(g.error)A.err.ga={kind:"not_deployed",msg:(g.error&&g.error.message)||""};
   else if(g.data&&g.data.error)A.err.ga={kind:g.data.error,msg:g.data.message||""};
@@ -652,6 +668,9 @@ function renderAn(){
     h+=chart(weeks,shown.map(function(s,i){return s?100*yes[i]/s:null}),{title:"Adesione Garanzia Ausilio",fmt:"pct",line:true,note:"Dispositivi che dicono sì su quelli che vedono l'offerta",extra:shown.map(function(s,i){return s?yes[i]+" sì su "+s+" dispositivi":"nessuna visualizzazione"})})}
   h+='</div>';
   if(A.err.prot)h+='<p class="muted" style="margin-top:10px">Per vedere anche il test Garanzia Ausilio esegui <span class="mono">supabase/admin_analytics.sql</span> nel SQL Editor di Supabase.</p>';
+  /* ----- "Pay for the card" fake door (Supabase, sheet_payment_test) ----- */
+  h+=paySection(A.pay,weeks);
+  if(A.err.pay)h+='<p class="muted" style="margin-top:10px">Per vedere il contatore “Paga la scheda” esegui <span class="mono">supabase/sheet_payment.sql</span> nel SQL Editor di Supabase.</p>';
   /* ----- Anonymous visit counter (Supabase, no cookies) ----- */
   h+=visSection(weeks);
   /* ----- Google Analytics ----- */
