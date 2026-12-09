@@ -800,6 +800,7 @@ a.doc-tile{text-decoration:none}
 /* Partner Stride (team 15): help when the flight is delayed or cancelled. Links carry ref=freevel + utm for the referral commission */
 .stride{display:grid;gap:8px;border:1.5px solid var(--info);background:var(--info-soft)}
 .card-page>.stride{grid-area:stride}
+.trip-edit{margin-bottom:18px}
 .stride h2,.stride h3{margin:0;font-size:19px;line-height:1.25}
 .stride p{margin:0;font-size:15px}
 .stride .btn{justify-self:start}
@@ -1258,72 +1259,12 @@ nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shado
       <a class="hs-skip" href="#card">Continue without an account <span aria-hidden="true">→</span></a>
     </form>
   </section>
-  <section class="checkin" id="checkin" aria-labelledby="t-desk" hidden>
-    <div class="checkin-head">
-      <div>
-        <h2 id="t-desk">At the check-in desk</h2>
-        <p class="note">Turn the screen toward the agent.</p>
-      </div>
-      <div class="actions">
-        <button class="btn sign" type="button" id="fs">Full screen</button>
-        <a class="btn ghost" href="#claim-before">Add before-flight photos</a>
-      </div>
-    </div>
-    <div class="desk-wrap" id="desk-wrap">
-      <article class="tag" id="tag" aria-label="Card for staff" data-noi18n></article>
-    </div>
-  </section>
 
 
-  <div class="cats" role="list" aria-label="Card type">
-    <span class="cat on" role="listitem">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="4" r="1.6" fill="currentColor" stroke="none"/><path d="M10 7v6h6l3 5M10 10h5M7.5 10.5a5.5 5.5 0 1 0 8.2 6.3"/></svg>Wheelchair</span>
-    <button class="cat" type="button" data-interest="animali" role="listitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="10" r="1.8"/><circle cx="10" cy="6" r="1.8"/><circle cx="14" cy="6" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5-2 3-4 3-4 0-4-3z"/></svg>Pets <small>soon</small></button>
-    <button class="cat" type="button" data-interest="strumenti" role="listitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Instruments <small>soon</small></button>
-    <button class="cat" type="button" data-interest="sport" role="listitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6l3.5 8M12 17 9 9M14 6h3"/></svg>Sports gear <small>soon</small></button>
-  </div>
 
   <div class="split home-trip">
     <div class="stack">
-      <button class="trip-toggle" type="button" id="trip-toggle" aria-expanded="false" aria-controls="tform">
-        <span class="tt-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5 21 7.5c.9-.3 1.4.8.6 1.3L6.5 17.5 3 15.5Z"/><path d="m9 11-3-4 2-.6 5 2.6"/></svg></span>
-        <span class="tt-t"><b id="tt-title">New trip</b><small id="tt-sub">Add your flight to the card</small></span>
-        <span class="tt-chev" aria-hidden="true"></span>
-      </button>
-      <form class="panel form" id="tform" autocomplete="on" novalidate hidden>
-        <fieldset>
-        <legend><span class="n">1</span>This trip</legend>
-        <button class="btn small ghost scan-bp" type="button" data-scan="trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>Scan your boarding pass</button>
-        <div class="row">
-          <label class="f">Airline<input id="f-airline" data-k="airline" type="text" placeholder="ITA Airways"></label>
-          <label class="f">Flight no.<input id="f-flight" data-k="flight" type="text" placeholder="AZ 204"></label>
-        </div>
-        <div class="row">
-          <label class="f">Date<input id="f-date" data-k="date" type="date"></label>
-          <label class="f">Route<input id="f-route" data-k="route" type="text" placeholder="FCO → LHR"></label>
-          <label class="f">Booking ref<input id="f-pnr" data-k="pnr" type="text" placeholder="PNR" maxlength="8" style="text-transform:uppercase"></label>
-        </div>
-        <div class="row">
-          <label class="f">Hand over wheelchair
-            <select id="f-handover" data-k="handover">
-              <option value="gate">At the gate (aircraft side)</option>
-              <option value="checkin">At check-in</option>
-            </select>
-          </label>
-          <label class="f">Return on arrival
-            <select id="f-return" data-k="ret">
-              <option value="door">At the aircraft door</option>
-              <option value="belt">At baggage claim</option>
-            </select>
-          </label>
-        </div>
-      </fieldset>
-        <div class="form-foot">
-          <span class="note">Trip details change each time. Your profile stays.</span>
-          <button class="btn small ghost" type="button" id="newtrip">Start a new trip</button>
-        </div>
-      </form>
-      <section class="panel stride" id="stride-home" aria-labelledby="t-stride-home" hidden>
+      <section class="panel stride" id="stride-home" aria-labelledby="t-stride-home">
         <span class="pill" style="justify-self:start">Partner</span>
         <h3 id="t-stride-home">Is your flight delayed or cancelled?</h3>
         <p>Stride follows your flight and, if something goes wrong, prepares the fix for you to approve with one tap. The first rescue is free.</p>
@@ -1460,6 +1401,40 @@ nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shado
       </div>
     </div>
   </section>
+  <!-- Trip details: opened from "Edit trip" / "Add flight" (Dec 2026: removed from the home) -->
+      <form class="panel form trip-edit" id="tform" autocomplete="on" novalidate hidden>
+    <fieldset>
+    <legend><span class="n">1</span>This trip</legend>
+    <button class="btn small ghost scan-bp" type="button" data-scan="trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>Scan your boarding pass</button>
+    <div class="row">
+      <label class="f">Airline<input id="f-airline" data-k="airline" type="text" placeholder="ITA Airways"></label>
+      <label class="f">Flight no.<input id="f-flight" data-k="flight" type="text" placeholder="AZ 204"></label>
+    </div>
+    <div class="row">
+      <label class="f">Date<input id="f-date" data-k="date" type="date"></label>
+      <label class="f">Route<input id="f-route" data-k="route" type="text" placeholder="FCO → LHR"></label>
+      <label class="f">Booking ref<input id="f-pnr" data-k="pnr" type="text" placeholder="PNR" maxlength="8" style="text-transform:uppercase"></label>
+    </div>
+    <div class="row">
+      <label class="f">Hand over wheelchair
+        <select id="f-handover" data-k="handover">
+          <option value="gate">At the gate (aircraft side)</option>
+          <option value="checkin">At check-in</option>
+        </select>
+      </label>
+      <label class="f">Return on arrival
+        <select id="f-return" data-k="ret">
+          <option value="door">At the aircraft door</option>
+          <option value="belt">At baggage claim</option>
+        </select>
+      </label>
+    </div>
+  </fieldset>
+    <div class="form-foot">
+      <span class="note">Trip details change each time. Your profile stays.</span>
+      <button class="btn small ghost" type="button" id="newtrip">Start a new trip</button>
+    </div>
+  </form>
   <div class="card-page">
     <div class="sheet" id="sheet" aria-live="polite" data-noi18n></div>
       <div class="panel card-act" aria-label="Use the sheet">
@@ -3287,8 +3262,9 @@ function battUI(){if(!powered())return"";var t=BT[S.bt]?T(BT[S.bt][1]):"";
     try{qs.scrollIntoView({block:"nearest"})}catch(e){}});
   window.addEventListener("fv:lang",qrHide);window.addEventListener("hashchange",qrHide);
 })();
-window.FV_showCheckin=function(){if(location.hash!=="#home"&&location.hash!=="")location.hash="home";
-  setTimeout(function(){var c=$("checkin");if(!c)return;c.scrollIntoView({behavior:"smooth",block:"start"});var f=$("fs");if(f)f.click()},60)};
+/* "Show at check-in": the desk view on the home was removed (Dec 2026), so open My card with the QR code showing */
+window.FV_showCheckin=function(){if(location.hash!=="#card")location.hash="card";
+  setTimeout(function(){var b=$("sheet-qr-btn");if(b&&b.getAttribute("aria-expanded")!=="true")b.click()},120)};
 
 var HERO_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5 21 7.5c.9-.3 1.4.8.6 1.3L6.5 17.5 3 15.5Z"/><path d="m9 11-3-4 2-.6 5 2.6"/></svg>';
 function renderHero(){var box=$("hero"),lede=$("hello-hi");if(!box)return;
@@ -3376,7 +3352,7 @@ function qrCanvas(text,px){var c=document.createElement("canvas");
 
 /* ---------- desk tag ---------- */
 function fact(l,v,sm){return'<div class="fact"><small>'+l+'</small><b'+(sm?' class="sm"':'')+'>'+(v?esc(v):"—")+'</b></div>'}
-function renderTag(){var pw=powered(),t=S.type||"manual";
+function renderTag(){if(!$("tag"))return;var pw=powered(),t=S.type||"manual";
   var top='<div class="tag-top"><div class="codes"><div><div class="lbl">ASSISTANCE</div><div class="code">'+esc(S.wch||"WCH?")+'</div></div>'+(battSSR()?'<div><div class="lbl">MOBILITY AID</div><div class="code">'+battSSR()+'</div></div>':'')+'</div>'+
     '<div style="display:flex;gap:14px;align-items:center"><div class="sub">'+esc(TYPE[t][1])+(pw&&S.bt?'<br>'+esc(BT[S.bt][1]):'')+'</div><span class="hole" aria-hidden="true"></span></div></div>';
   var f=fact("Weight",S.weight?S.weight+" kg":"")+fact("Size L×W×H",dims(),1)+fact("Collapsible",yn(S.fold,1));
@@ -3387,7 +3363,7 @@ function renderTag(){var pw=powered(),t=S.type||"manual";
     '<dt>DELIVERY</dt><dd>'+HAND[S.handover||"gate"][1]+' → '+RET[S.ret||"door"][1]+'</dd>'+(S.parts?'<dt>CABIN</dt><dd>'+esc(S.parts)+'</dd>':'')+(S.emerg?'<dt>EMERGENCY</dt><dd>'+esc(S.emerg)+'</dd>':'')+'</dl>';
   $("tag").innerHTML=top+'<div class="tag-body"><div class="facts">'+f+'</div>'+hand+'<div class="tag-foot">'+dl+'<div class="qr" id="qr-slot"></div></div></div>';
   var c=qrCanvas(plain(true),300);if(c){c.setAttribute("role","img");c.setAttribute("aria-label","QR code of the card");$("qr-slot").appendChild(c);$("qr-slot").insertAdjacentHTML("beforeend","<span>SCAN · FULL SHEET</span>")}}
-$("fs").onclick=function(){var w=$("desk-wrap");try{var p=(w.requestFullscreen||w.webkitRequestFullscreen).call(w);if(p&&p.catch)p.catch(function(){})}catch(e){}
+if($("fs"))$("fs").onclick=function(){var w=$("desk-wrap");try{var p=(w.requestFullscreen||w.webkitRequestFullscreen).call(w);if(p&&p.catch)p.catch(function(){})}catch(e){}
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(function(){})}catch(e){}};
 
 /* ---------- battery check ---------- */
@@ -3514,7 +3490,7 @@ function slug(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\
 var VIEWS=["home","card","fit","transfers","claim","feedback","profile"];
 function route(){var v=location.hash.replace("#",""),anchor=null;
   if(v.indexOf("claim-")===0){anchor=v;v="claim"}
-  if(v==="desk"){v="home";setTimeout(function(){var c=$("checkin");if(c&&!c.hidden)c.scrollIntoView({behavior:"smooth",block:"start"})},50)}
+  if(v==="desk"){v="card";setTimeout(function(){var b=$("sheet-qr-btn");if(b&&b.getAttribute("aria-expanded")!=="true")b.click()},120)}
   if(v==="prep")v="home";if(v==="sheet")v="card";
   /* #some-id inside a page: open that page and scroll to the element (e.g. #tform) */
   if(VIEWS.indexOf(v)<0&&v){var el0=document.getElementById(v),pv=el0&&el0.closest(".view");if(pv){anchor=v;v=pv.id.slice(2)}}
@@ -3647,10 +3623,10 @@ function wzLegErrors(){var d=trVal("tdir")||"to",errs=[];
 })();
 /* ---------- "New trip" button opens the trip form ---------- */
 function tripHas(){return ["airline","flight","date"].some(function(k){return String(S[k]||"").trim()})}
-function renderTripToggle(){var t=$("trip-toggle");if(!t)return;var sh=$("stride-home");if(sh)sh.hidden=!tripHas();
+function renderTripToggle(){var t=$("trip-toggle");if(!t)return;
   if(tripHas()){$("tt-title").textContent=[S.flight,fmtDate(S.date)].filter(Boolean).join(" · ")||S.airline;$("tt-sub").textContent=T("Edit trip details")}
   else{$("tt-title").textContent=T("New trip");$("tt-sub").textContent=T("Add your flight to the card")}}
-function openTrip(focus){var f=$("tform"),t=$("trip-toggle");if(!f)return;f.hidden=false;t.setAttribute("aria-expanded","true");
+function openTrip(focus){var f=$("tform"),t=$("trip-toggle");if(!f)return;f.hidden=false;if(t)t.setAttribute("aria-expanded","true");
   if(focus)setTimeout(function(){var i=$("f-airline");if(i)i.focus({preventScroll:true})},50)}
 (function(){var t=$("trip-toggle");if(!t)return;t.addEventListener("click",function(){var f=$("tform");
   if(f.hidden){openTrip(true)}else{f.hidden=true;t.setAttribute("aria-expanded","false")}})})();
@@ -3797,7 +3773,7 @@ var SC_SRC={sticker:"FreeVel QR sticker",catalog:"FreeVel catalogue",label:"Labe
 var SC_RANK={catalog:1,label:2,udi:3,pass:3,sticker:4};
 var BRANDS=["Invacare","Permobil","Sunrise Medical","Quickie","Küschall","Kuschall","Ottobock","Meyra","Vermeiren","Pride","Drive Medical","Karma","Sorg","RGK","Panthera",
   "TiLite","Motion Composites","eFOLDi","WHILL","Alber","SmartDrive","Progeo","Offcarr","Rehasense","Ki Mobility","Handicare","Days","Merits","Quantum","Wolturnus","Excel","Batec","Triride","Klaxon","Freedom Chair","Ergo"];
-var AIRLINES={AZ:"ITA Airways",FR:"Ryanair",RK:"Ryanair UK",U2:"easyJet",EC:"easyJet Europe",W6:"Wizz Air",W4:"Wizz Air Malta",W9:"Wizz Air UK",LH:"Lufthansa",AF:"Air France",KL:"KLM",
+var CARRIER_NAMES={AZ:"ITA Airways",FR:"Ryanair",RK:"Ryanair UK",U2:"easyJet",EC:"easyJet Europe",W6:"Wizz Air",W4:"Wizz Air Malta",W9:"Wizz Air UK",LH:"Lufthansa",AF:"Air France",KL:"KLM",
   BA:"British Airways",IB:"Iberia",VY:"Vueling",EK:"Emirates",TP:"TAP Air Portugal",LX:"SWISS",OS:"Austrian",SN:"Brussels Airlines",SK:"SAS",DY:"Norwegian",D8:"Norwegian",
   TK:"Turkish Airlines",V7:"Volotea",QR:"Qatar Airways",UA:"United",AA:"American Airlines",DL:"Delta",EI:"Aer Lingus",A3:"Aegean",EW:"Eurowings",LO:"LOT",AY:"Finnair",
   NO:"Neos",XZ:"Aeroitalia",HV:"Transavia",TO:"Transavia France",EY:"Etihad",LS:"Jet2",BT:"airBaltic",OU:"Croatia Airlines",JU:"Air Serbia",SQ:"Singapore Airlines",AC:"Air Canada"};
@@ -3860,7 +3836,7 @@ function fromPass(p){var a=p.legs[0],z=p.legs[p.legs.length-1],n=0;
   var parts=p.name.split("/"),given=(parts[1]||"").replace(/\s+(MR|MRS|MS|MISS|MSTR|DR)$/i,""),nm=parts.length>1?(given+" "+parts[0]):p.name;
   nm=nm.toLowerCase().trim().replace(/(^|[\s'-])\S/g,function(c){return c.toUpperCase()});
   if(!S.name)n+=propose("name",nm,"pass");
-  n+=propose("airline",AIRLINES[a.carrier]||a.carrier,"pass");n+=propose("flight",a.carrier+" "+a.flight,"pass");
+  n+=propose("airline",CARRIER_NAMES[a.carrier]||a.carrier,"pass");n+=propose("flight",a.carrier+" "+a.flight,"pass");
   n+=propose("date",julian(a.day),"pass");n+=propose("route",[a.from].concat(p.legs.map(function(l){return l.to})).join(" → "),"pass");
   if(a.pnr)n+=propose("pnr",a.pnr.toUpperCase(),"pass");return n}
 function stickerData(t){var m=/[#&?]chair=([A-Za-z0-9_-]+)/.exec(String(t));return m?m[1]:null}
