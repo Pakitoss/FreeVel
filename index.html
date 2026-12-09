@@ -17,6 +17,13 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <!-- Fonts are self-hosted: loading them from Google would send visitors' IP addresses to Google before any consent -->
 <link rel="stylesheet" href="fonts/fonts.css">
+<script>
+/* FreeVel wheelchair QR sticker: a phone camera opens .../#chair=<data>. The data is moved out of the address bar
+   before anything else runs (analytics, visit counter, sign-in), then the app asks the user to review it. */
+(function(){var h=location.hash;if(h.indexOf("#chair=")!==0)return;
+  try{sessionStorage.setItem("fv_chair_import",h.slice(7))}catch(e){}
+  try{history.replaceState(null,"",location.pathname+location.search+"#profile")}catch(e){location.hash="profile"}})();
+</script>
 <!-- SDK Supabase e Inizializzazione Client -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1152,6 +1159,31 @@ nav.tabs a[aria-current="page"]{background:var(--surface);color:var(--navy);box-
 nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shadow:0 6px 12px -6px var(--c)}
 @media (min-width:721px) and (max-width:1240px){nav.tabs a{padding:5px 11px 5px 5px}}
 @media (max-width:720px){nav.tabs a{padding:4px 11px 4px 4px}.tab-ic{width:28px;height:28px;border-radius:9px}.tab-ic svg{width:16px;height:16px}}
+/* ---------- smart scan + pay for the card ---------- */
+.scan-cta{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px;border-radius:16px;border:1.5px solid var(--sign);background:color-mix(in srgb,var(--sign) 10%,var(--surface))}
+.scan-ic{width:48px;height:48px;border-radius:14px;background:var(--sign);color:var(--sign-ink);display:grid;place-items:center}
+.scan-ic svg{width:26px;height:26px}
+.scan-txt{display:grid;gap:4px}.scan-txt b{font-size:17px}.scan-txt small{color:var(--muted);font-size:14px;line-height:1.4}
+.scan-panel{padding:16px;margin-bottom:18px}.scan-panel .scan-cta{border:0;background:none;padding:0}
+@media (max-width:640px){.scan-cta{grid-template-columns:auto 1fr}.scan-cta .btn{grid-column:1/-1}}
+.scan-bp{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px}.scan-bp svg{width:18px;height:18px}
+.scan-dlg{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--surface);color:var(--ink);box-shadow:var(--lift)}
+.scan-dlg[open]{display:grid;gap:12px}
+.scan-dlg::backdrop{background:#0b1630b3}
+.scan-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.scan-head h2{margin:0;font-size:20px}
+.scan-cam{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.scan-cam video{width:100%;height:100%;object-fit:cover;display:block}
+.scan-frame{position:absolute;inset:14% 10%;border:3px solid var(--sign);border-radius:14px;box-shadow:0 0 0 999px #0005;pointer-events:none}
+.scan-up{position:relative;cursor:pointer}.scan-up input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.scan-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.scan-list li{padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--field)}
+.scan-list small{display:block;color:var(--muted);font-size:12.5px}
+.scan-priv{font-size:12.5px;margin:0}
+.scan-toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:12px;font-weight:600;z-index:1000;box-shadow:var(--lift);max-width:90vw}
+.chair-qr{margin-top:10px}
+.paywall{display:grid;gap:10px;margin-top:14px;padding:18px;border-radius:16px;border:1.5px solid var(--sign);background:color-mix(in srgb,var(--sign) 8%,var(--surface))}
+.pay-list{margin:0;padding-left:20px;display:grid;gap:4px}
+.pay-price{margin:0;display:flex;align-items:baseline;gap:8px}.pay-price b{font-size:30px}.pay-price span{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1254,6 +1286,7 @@ nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shado
       <form class="panel form" id="tform" autocomplete="on" novalidate hidden>
         <fieldset>
         <legend><span class="n">1</span>This trip</legend>
+        <button class="btn small ghost scan-bp" type="button" data-scan="trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>Scan your boarding pass</button>
         <div class="row">
           <label class="f">Airline<input id="f-airline" data-k="airline" type="text" placeholder="ITA Airways"></label>
           <label class="f">Flight no.<input id="f-flight" data-k="flight" type="text" placeholder="AZ 204"></label>
@@ -1341,6 +1374,11 @@ nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shado
       <h2 id="t-quick">Your card in 2 minutes</h2>
       <p class="note" style="margin:4px 0 0">Three questions. No account needed: everything stays on this device.</p>
     </div>
+    <div class="scan-cta">
+      <span class="scan-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg></span>
+      <div class="scan-txt"><b>Fill it in with your camera</b><small>Frame the label under the seat, the battery label or a FreeVel QR sticker. FreeVel reads barcodes and text and fills in make, model, weight, size and battery for you. You check everything before saving.</small></div>
+      <button class="btn sign" type="button" data-scan="chair" data-scan-from="quick">Open the camera</button>
+    </div>
     <ol>
       <li><b>What do you travel with?</b>
         <div class="q-types" role="group" aria-label="Wheelchair type">
@@ -1386,6 +1424,27 @@ nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shado
       <button class="btn sign" type="button" id="q-go">Create my card</button>
       <a class="btn ghost" href="#profile">Full profile</a>
     </div>
+    <div class="paywall" id="paywall" hidden>
+      <span class="pill warn" style="justify-self:start">One-off payment</span>
+      <h3 style="margin:0">Your FreeVel card</h3>
+      <ul class="pay-list">
+        <li>Smart scan of the wheelchair and battery labels with your camera</li>
+        <li>Handling sheet for staff with the right IATA codes, QR code and printable PDF</li>
+        <li>Email for the airline's assistance team, ready to send</li>
+        <li>QR sticker for your wheelchair: scan it next time and everything is filled in</li>
+        <li>Damage claim letter if something goes wrong</li>
+        <li>Pay once, use it on all your trips</li>
+      </ul>
+      <p class="pay-price"><b id="pay-price"></b> <span>one-off</span></p>
+      <div class="actions" id="pay-ask">
+        <button class="btn sign" type="button" id="pay-go"></button>
+        <button class="btn ghost" type="button" id="pay-skip">Not now</button>
+      </div>
+      <div id="pay-done" hidden>
+        <p style="margin:0 0 10px"><b>Thank you!</b> Payment is not active yet: nothing has been charged and for now the card is free. Your click tells us FreeVel is worth paying for.</p>
+        <button class="btn sign" type="button" id="pay-next">Go to my card</button>
+      </div>
+    </div>
   </section>
   <div class="card-page">
     <div class="sheet" id="sheet" aria-live="polite" data-noi18n></div>
@@ -1397,6 +1456,8 @@ nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shado
         <div class="sheet-qr" id="sheet-qr" hidden></div>
         <p class="note" id="msg">The A4 PDF is ready to print and keep in your hand luggage.</p>
         <button class="btn ghost" type="button" id="remind" hidden>Add reminders to my calendar</button>
+        <button class="btn ghost" type="button" id="chair-qr-btn" aria-expanded="false" aria-controls="chair-qr">QR sticker for the wheelchair</button>
+        <div class="sheet-qr chair-qr" id="chair-qr" hidden></div>
         <div class="qf" id="qf" hidden>
           <b>Was the card useful?</b>
           <div class="actions" id="qf-ask">
@@ -1645,6 +1706,13 @@ nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shado
   </div>
 
 </section>
+  <section class="panel scan-panel" aria-label="Smart scan">
+    <div class="scan-cta">
+      <span class="scan-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg></span>
+      <div class="scan-txt"><b>Fill it in with your camera</b><small>Frame the label under the seat, the battery label or a FreeVel QR sticker. FreeVel reads barcodes and text and fills in make, model, weight, size and battery for you. You check everything before saving.</small></div>
+      <button class="btn sign" type="button" data-scan="chair" data-scan-from="profile">Open the camera</button>
+    </div>
+  </section>
   <div class="split">
     <form class="panel form" id="pform" autocomplete="on" novalidate>
       <fieldset>
@@ -1678,6 +1746,7 @@ nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shado
           <label class="f">Make<input id="f-brand" data-k="brand" type="text"></label>
           <label class="f">Model<input id="f-model" data-k="model" type="text"></label>
         </div>
+        <label class="f">Serial number <span class="note">(optional, useful if it gets lost or damaged)</span><input id="f-sn" data-k="sn" type="text" autocomplete="off"></label>
         <div class="row r4">
           <label class="f">Weight<span class="unit" data-u="kg"><input id="f-weight" data-k="weight" type="number" min="0" inputmode="decimal"></span></label>
           <label class="f">Length<span class="unit" data-u="cm"><input id="f-l" data-k="l" type="number" min="0" inputmode="numeric"></span></label>
@@ -2052,6 +2121,23 @@ nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shado
 </nav>
 <footer class="gut"><div class="wrap"><span><b style="color:var(--ink);font-family:var(--f-display)">FreeVel</b> · Always by your side · prototype in testing with early users</span><span><span>This information does not replace your airline's rules.</span> <a href="privacy.html" id="privacy-link" target="_blank" rel="noopener">Privacy &amp; cookie policy</a> <a href="javascript:void(0)" id="cookie-link" onclick="FV_cookieSettings()">Cookie settings</a></span></div></footer>
 
+<dialog class="scan-dlg" id="scan-dlg" aria-labelledby="scan-t">
+  <div class="scan-head"><h2 id="scan-t">Smart scan</h2><button class="btn small ghost" type="button" id="scan-x" aria-label="Close">✕</button></div>
+  <p class="note" id="scan-hint" style="margin:0"></p>
+  <div class="scan-cam" id="scan-cam" hidden><video id="scan-video" playsinline muted></video><span class="scan-frame" aria-hidden="true"></span></div>
+  <div class="actions">
+    <button class="btn sign" type="button" id="scan-shot" hidden>Read the text on the label</button>
+    <label class="btn ghost scan-up">Use a photo<input type="file" id="scan-file" accept="image/*"></label>
+  </div>
+  <p class="note" id="scan-status" aria-live="polite" style="margin:0"></p>
+  <div id="scan-found" hidden>
+    <b>What we found</b>
+    <p class="note" style="margin:2px 0 8px">Check each value: labels and catalogue data can differ from your wheelchair. Untick anything that is wrong.</p>
+    <ul class="scan-list" id="scan-list"></ul>
+    <div class="actions"><button class="btn sign" type="button" id="scan-apply">Save selected</button></div>
+  </div>
+  <p class="note scan-priv">Everything is read on your device: photos are never sent to FreeVel. Reading text downloads a free module (about 10 MB) the first time.</p>
+</dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -2068,12 +2154,27 @@ window.FREEVEL_CONFIG = {
   saveTransfersToSupabase: true,  // salva una copia di ogni richiesta nella tabella transfer_requests
   protectionPrice: 5,              // prezzo (€) mostrato nel test "Garanzia Ausilio": cambialo per testare altri prezzi
   saveProtectionToSupabase: true, // conta visualizzazioni e clic nella tabella protection_interest
+  sheetPrice: 2.99,               // prezzo (€) una tantum mostrato sul pulsante "Paga" quando si crea la scheda. Non si addebita nulla.
+  saveSheetPaymentToSupabase: true, // conta chi vede il prezzo e chi clicca "Paga" (tabella sheet_payment_test)
   countVisits: true,              // contatore visite anonimo senza cookie (tabella page_visits): conta anche chi rifiuta i cookie
   // Google Analytics 4 e Google Tag Manager. Si attivano SOLO dopo che l'utente accetta i cookie.
   // Usa UNO dei due: con GTM, configura GA4 dentro GTM e lascia gaId vuoto (altrimenti conti tutto due volte).
   gaId:  "G-W5VBKQEW7G",   // ← ID di misurazione GA4, es. "G-AB12CD34EF"
   gtmId: ""    // ← ID contenitore Tag Manager, es. "GTM-ABC1234"
 };
+// Catalogo modelli per la scansione intelligente. Quando la fotocamera legge il codice (GTIN dell'etichetta UDI)
+// o il nome del modello sull'etichetta, propone questi dati; l'utente li controlla sempre prima di salvarli.
+// Per aggiungere un modello copia una riga. match: pezzi del nome scritti senza spazi né simboli (minuscolo).
+// gtin: codici a 14 cifre letti dall'etichetta (dopo "(01)"); il pannello di scansione mostra il GTIN letto, da copiare qui.
+// Valori del produttore in configurazione base: misure in cm, peso in kg, wh = Wh per batteria, bn = numero di batterie.
+window.FREEVEL_CHAIRS = [
+  {brand:"Invacare", model:"Action 3 NG", match:["action3ng"], gtin:[], type:"manual", weight:14.2, fold:true, fw:29.5,
+   src:"Scheda prodotto Invacare (peso totale 14,2 kg; 7,6 kg senza ruote e pedane; larghezza da chiusa 29,5 cm)"},
+  {brand:"Permobil", model:"M3 Corpus", match:["m3corpus"], gtin:[], type:"electric", weight:176, l:108, w:65, h:96, fold:false, bn:2, wh:780,
+   src:"Scheda dati Permobil UK (176 kg con batterie da 65 Ah; 2 batterie da 12 V: 12 V × 65 Ah = 780 Wh ciascuna)"},
+  {brand:"eFOLDi", model:"Explorer", match:["efoldiexplorer"], gtin:[], type:"scooter", weight:19.1, l:121, w:56, h:83, fold:true, fl:66, fw:56, fh:40, bt:"li", bn:1, wh:288, brem:true,
+   src:"Brochure eFOLDi Explorer (19,1 kg con batteria; litio 24 V 12 Ah = 288 Wh; chiuso 66 × 56 × 40 cm)"}
+];
 </script>
 <script>
 /* ================= ANALYTICS + COOKIE CONSENT =================
@@ -2903,7 +3004,71 @@ var FV_IT = /*DICT*/{
 "To create an account, tick the box to accept the Privacy notice.": "Per creare un account spunta la casella per accettare l'Informativa privacy.",
 "To send the request, tick the box to accept the Privacy notice.": "Per inviare la richiesta spunta la casella per accettare l'Informativa privacy.",
 "How we use your answers:": "Come usiamo le tue risposte:",
-"We use your email only to tell you when the guarantee launches.": "Usiamo la tua email solo per avvisarti quando la garanzia sarà disponibile."
+"We use your email only to tell you when the guarantee launches.": "Usiamo la tua email solo per avvisarti quando la garanzia sarà disponibile.",
+"Fill it in with your camera": "Compila con la fotocamera",
+"Frame the label under the seat, the battery label or a FreeVel QR sticker. FreeVel reads barcodes and text and fills in make, model, weight, size and battery for you. You check everything before saving.": "Inquadra l'etichetta sotto il sedile, l'etichetta della batteria o un adesivo QR FreeVel. FreeVel legge codici a barre e testo e compila per te marca, modello, peso, misure e batteria. Controlli tutto prima di salvare.",
+"Open the camera": "Apri la fotocamera",
+"Smart scan": "Scansione intelligente",
+"One-off payment": "Pagamento una tantum",
+"Your FreeVel card": "La tua scheda FreeVel",
+"Smart scan of the wheelchair and battery labels with your camera": "Scansione intelligente delle etichette di carrozzina e batteria con la fotocamera",
+"Handling sheet for staff with the right IATA codes, QR code and printable PDF": "Scheda per il personale con i codici IATA giusti, QR code e PDF da stampare",
+"Email for the airline's assistance team, ready to send": "Email per l'assistenza della compagnia aerea, pronta da inviare",
+"QR sticker for your wheelchair: scan it next time and everything is filled in": "Adesivo QR per la carrozzina: la prossima volta lo inquadri e si compila tutto da solo",
+"Damage claim letter if something goes wrong": "Lettera di reclamo se qualcosa va storto",
+"Pay once, use it on all your trips": "Paghi una volta, la usi per tutti i tuoi viaggi",
+"one-off": "una tantum",
+"Not now": "Non ora",
+"Pay {p}": "Paga {p}",
+"Payment is not active yet: nothing has been charged and for now the card is free. Your click tells us FreeVel is worth paying for.": "Il pagamento non è ancora attivo: non ti è stato addebitato nulla e per ora la scheda è gratuita. Il tuo clic ci dice che FreeVel vale la spesa.",
+"Go to my card": "Vai alla mia scheda",
+"(optional, useful if it gets lost or damaged)": "(facoltativo, utile se viene persa o danneggiata)",
+"Scan your boarding pass": "Scansiona la carta d'imbarco",
+"QR sticker for the wheelchair": "Adesivo QR per la carrozzina",
+"Read the text on the label": "Leggi il testo dell'etichetta",
+"Use a photo": "Usa una foto",
+"What we found": "Cosa abbiamo trovato",
+"Check each value: labels and catalogue data can differ from your wheelchair. Untick anything that is wrong.": "Controlla ogni valore: etichette e dati del catalogo possono essere diversi dalla tua carrozzina. Togli la spunta a ciò che è sbagliato.",
+"Save selected": "Salva i selezionati",
+"Everything is read on your device: photos are never sent to FreeVel. Reading text downloads a free module (about 10 MB) the first time.": "Tutto viene letto sul tuo dispositivo: le foto non vengono mai inviate a FreeVel. La lettura del testo scarica un modulo gratuito (circa 10 MB) la prima volta.",
+"Folds or comes apart": "Si chiude o si smonta",
+"Parts I keep with me": "Parti che tengo con me",
+"Removable battery": "Batteria removibile",
+"Isolator switch": "Interruttore di isolamento",
+"Yes": "Sì",
+"FreeVel QR sticker": "Adesivo QR FreeVel",
+"FreeVel catalogue": "Catalogo FreeVel",
+"Label text": "Testo dell'etichetta",
+"UDI barcode": "Codice UDI",
+"Boarding pass": "Carta d'imbarco",
+"now: {v}": "ora: {v}",
+"FreeVel QR sticker read: {n} details found.": "Adesivo QR FreeVel letto: trovati {n} dati.",
+"This FreeVel QR code could not be read.": "Non è stato possibile leggere questo QR FreeVel.",
+"Boarding pass read: flight details found.": "Carta d'imbarco letta: trovati i dati del volo.",
+"Wheelchair label read: {m}.": "Etichetta della carrozzina letta: {m}.",
+"Label code read (GTIN {g}), but this model is not in the FreeVel catalogue yet. Press \"Read the text on the label\" to read make, model and data.": "Codice dell'etichetta letto (GTIN {g}), ma questo modello non è ancora nel catalogo FreeVel. Premi \"Leggi il testo dell'etichetta\" per leggere marca, modello e dati.",
+"Serial number found.": "Numero di serie trovato.",
+"Recognised: {m}.": "Riconosciuto: {m}.",
+"Make recognised.": "Marca riconosciuta.",
+"Code read, but it holds no wheelchair data. Try the label text.": "Codice letto, ma non contiene dati sulla carrozzina. Prova con il testo dell'etichetta.",
+"Reading the text on the label… The first time it can take a few seconds.": "Sto leggendo il testo dell'etichetta… La prima volta può volerci qualche secondo.",
+"Label read: {n} details found. Check them below.": "Etichetta letta: trovati {n} dati. Controllali qui sotto.",
+"No useful data found in this photo. Get closer, avoid reflections and try again.": "Nessun dato utile in questa foto. Avvicinati, evita i riflessi e riprova.",
+"Text reading is not available right now (no connection?). You can still type the data in the form.": "La lettura del testo non è disponibile ora (manca la connessione?). Puoi sempre scrivere i dati nel modulo.",
+"This browser cannot open the camera. Use a photo instead.": "Questo browser non può aprire la fotocamera. Usa una foto.",
+"Opening the camera…": "Apro la fotocamera…",
+"Frame the barcode on your boarding pass.": "Inquadra il codice a barre della carta d'imbarco.",
+"Frame a barcode or QR code: it is read by itself. For the battery or data label, press \"Read the text on the label\".": "Inquadra un codice a barre o un QR: si legge da solo. Per l'etichetta della batteria o la targhetta dati premi \"Leggi il testo dell'etichetta\".",
+"The camera is blocked or not available. Allow it in the browser settings, or use a photo.": "La fotocamera è bloccata o non disponibile. Consentila nelle impostazioni del browser oppure usa una foto.",
+"Paper or in the airline app: FreeVel reads name, booking ref, route, flight and date.": "Cartacea o nell'app della compagnia: FreeVel legge nome, codice prenotazione, tratta, volo e data.",
+"Point the camera at the wheelchair label (usually under the seat or on the frame), at the battery label, or at your FreeVel QR sticker.": "Inquadra l'etichetta della carrozzina (di solito sotto il sedile o sul telaio), l'etichetta della batteria o il tuo adesivo QR FreeVel.",
+"Nothing selected.": "Nessun dato selezionato.",
+"{n} details saved. Check the rest of the form.": "{n} dati salvati. Controlla il resto del modulo.",
+"One moment, still reading…": "Un attimo, sto ancora leggendo…",
+"This image could not be opened.": "Non è stato possibile aprire questa immagine.",
+"Print it and stick it on the frame. Next time, scan it with your phone camera and the wheelchair data is filled in by itself. It holds only the wheelchair's technical data: no name, contacts or assistance needs.": "Stampalo e attaccalo al telaio. La prossima volta inquadralo con la fotocamera del telefono e i dati della carrozzina si compilano da soli. Contiene solo i dati tecnici della carrozzina: niente nome, contatti o esigenze di assistenza.",
+"Print the sticker": "Stampa l'adesivo",
+"Scan me to fill in the wheelchair data": "Inquadrami per compilare i dati della carrozzina"
 }/*END*/;
 (function(){
   var KEY="freevel_lang",D=FV_IT;
@@ -3506,14 +3671,268 @@ function renderGap(){var g=$("card-gap");if(!g)return;var m=essentialsMissing();
   $("gap-list").innerHTML=m.map(function(x){return'<span class="pill warn">'+esc(T(x[0]))+'</span>'}).join("");
   $("remind").hidden=!S.date;
   if(!m.length&&!ENG.complete){ENG.complete=1;engSave();window.FV_track&&FV_track("card_complete",{})}}
+var quickCreate=function(){};
 (function(){var q=$("quick");if(!q)return;
   [].forEach.call(q.querySelectorAll("[data-qtype]"),function(b){b.onclick=function(){S.type=b.dataset.qtype;persist();syncInputs();renderAll()}});
-  $("q-go").onclick=function(){S.qsDone=true;if(!S.type)S.type="manual";persist();
+  quickCreate=function(){S.qsDone=true;if(!S.type)S.type="manual";persist();
     window.FV_track&&FV_track("quick_card_created",{has_weight:!!S.weight,has_size:!!(S.h&&S.w&&S.l)});
     renderAll();setTimeout(function(){var c=document.querySelector("#v-card .card-page");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},60)};
   $("gap-go").addEventListener("click",function(){window.FV_track&&FV_track("card_gap_click",{missing:essentialsMissing().length});
     S.qsDone=false;persist();renderAll();setTimeout(function(){var m=essentialsMissing()[0],el=m&&$(m[1]);if(el)el.focus()},120)})})();
 
+
+/* ================= PAY FOR THE CARD (fake door, Dec 2026) =================
+   Tests whether travellers would pay a one-off price to create their card. NOTHING is charged:
+   the click is counted and the card is created anyway, with an honest message.
+   Counted in: Supabase table sheet_payment_test (anonymous, no cookies; see supabase/sheet_payment.sql)
+   and, only with cookie consent, GA4 events sheet_pay_shown / sheet_pay_click / sheet_pay_skip (price only).
+   Each device sees the offer once; device_id is a random id kept on the device, not linked to the account. */
+var PAY_KEY="freevel_pay_v1",PAY=load(PAY_KEY)||{};
+function payPrice(){var c=window.FREEVEL_CONFIG||{};return +c.sheetPrice||2.99}
+function payFmt(){return payPrice().toLocaleString(FV.locale(),{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2})}
+function payDevice(){if(!PAY.dev){PAY.dev=protDevice();save(PAY_KEY,PAY)}return PAY.dev}
+function payLog(action){
+  if(window.FV_track)FV_track("sheet_pay_"+action,{price:payPrice()});
+  var sb=window.supabaseClient,cfg=window.FREEVEL_CONFIG||{};if(!sb||cfg.saveSheetPaymentToSupabase===false)return;
+  sb.from("sheet_payment_test").insert([{device_id:payDevice(),action:action,price:payPrice(),lang:FV.lang==="it"?"it":"en"}]).then(function(){},function(){})}
+function renderPay(){if(!$("paywall"))return;$("pay-price").textContent=payFmt();$("pay-go").textContent=T("Pay {p}",{p:payFmt()})}
+(function(){var pw=$("paywall");if(!pw)return;
+  $("q-go").onclick=function(){
+    if(PAY.answer){quickCreate();return}
+    renderPay();pw.hidden=false;$("q-go").parentNode.hidden=true;
+    if(!PAY.shown){PAY.shown=1;save(PAY_KEY,PAY);payLog("shown")}
+    setTimeout(function(){try{pw.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}},30)};
+  function done(){pw.hidden=true;$("q-go").parentNode.hidden=false;quickCreate()}
+  $("pay-go").onclick=function(){if(!PAY.answer){PAY.answer="click";save(PAY_KEY,PAY);payLog("click")}
+    $("pay-ask").hidden=true;$("pay-done").hidden=false;$("pay-next").focus()};
+  $("pay-skip").onclick=function(){if(!PAY.answer){PAY.answer="skip";save(PAY_KEY,PAY);payLog("skip")}done()};
+  $("pay-next").onclick=done;
+  window.addEventListener("fv:lang",renderPay)})();
+
+/* ================= SMART SCAN (camera) =================
+   Fills the profile (or the trip) from what the camera sees. Everything runs on the device: no image leaves it.
+   - Barcodes and QR codes, read live: the browser's BarcodeDetector where available, otherwise ZXing
+     (loaded from jsDelivr only when the camera is opened).
+     · FreeVel QR sticker (…#chair=…): all the wheelchair data saved earlier.
+     · UDI / GS1 label of the wheelchair (EU MDR): GTIN (01), serial (21) → model from window.FREEVEL_CHAIRS.
+     · Boarding pass (IATA BCBP, Aztec / PDF417 / QR): name, PNR, route, airline, flight, date.
+     · Any other text (e.g. a manufacturer link): searched for a known make and model.
+   - "Read the text on the label": OCR with Tesseract.js (loaded on demand) → Wh, V, Ah, battery type,
+     weight, size, make, model, serial number.
+   Every value is shown for review: the user unticks what is wrong, nothing is saved without "Save selected".
+   GA4 (consent only): smart_scan_open {mode}, smart_scan_found {kind}, smart_scan_apply {fields}. No values are sent. */
+var ZXING_URL="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js",
+    TESS_URL="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+var CHAIR_KEYS=["type","brand","model","sn","weight","l","w","h","fold","fl","fw","fh","parts","bt","bn","wh","brem","bsw","bhow"];
+var SC_LABEL={type:"Type",brand:"Make",model:"Model",sn:"Serial number",weight:"Weight",l:"Length",w:"Width",h:"Height",fold:"Folds or comes apart",
+  fl:"Folded length",fw:"Folded width",fh:"Folded height",parts:"Parts I keep with me",bt:"Battery type",bn:"No. of batteries",wh:"Capacity per battery",
+  brem:"Removable battery",bsw:"Isolator switch",bhow:"How to disconnect",
+  name:"Full name",airline:"Airline",flight:"Flight no.",date:"Date",route:"Route",pnr:"Booking ref"};
+var SC_UNIT={weight:" kg",l:" cm",w:" cm",h:" cm",fl:" cm",fw:" cm",fh:" cm",wh:" Wh"};
+var SC_SRC={sticker:"FreeVel QR sticker",catalog:"FreeVel catalogue",label:"Label text",udi:"UDI barcode",pass:"Boarding pass"};
+var SC_RANK={catalog:1,label:2,udi:3,pass:3,sticker:4};
+var BRANDS=["Invacare","Permobil","Sunrise Medical","Quickie","Küschall","Kuschall","Ottobock","Meyra","Vermeiren","Pride","Drive Medical","Karma","Sorg","RGK","Panthera",
+  "TiLite","Motion Composites","eFOLDi","WHILL","Alber","SmartDrive","Progeo","Offcarr","Rehasense","Ki Mobility","Handicare","Days","Merits","Quantum","Wolturnus","Excel","Batec","Triride","Klaxon","Freedom Chair","Ergo"];
+var AIRLINES={AZ:"ITA Airways",FR:"Ryanair",RK:"Ryanair UK",U2:"easyJet",EC:"easyJet Europe",W6:"Wizz Air",W4:"Wizz Air Malta",W9:"Wizz Air UK",LH:"Lufthansa",AF:"Air France",KL:"KLM",
+  BA:"British Airways",IB:"Iberia",VY:"Vueling",EK:"Emirates",TP:"TAP Air Portugal",LX:"SWISS",OS:"Austrian",SN:"Brussels Airlines",SK:"SAS",DY:"Norwegian",D8:"Norwegian",
+  TK:"Turkish Airlines",V7:"Volotea",QR:"Qatar Airways",UA:"United",AA:"American Airlines",DL:"Delta",EI:"Aer Lingus",A3:"Aegean",EW:"Eurowings",LO:"LOT",AY:"Finnair",
+  NO:"Neos",XZ:"Aeroitalia",HV:"Transavia",TO:"Transavia France",EY:"Etihad",LS:"Jet2",BT:"airBaltic",OU:"Croatia Airlines",JU:"Air Serbia",SQ:"Singapore Airlines",AC:"Air Canada"};
+var SC={mode:"chair",props:{},seen:{},stream:null,timer:0,busy:false,det:null,zx:null,ocr:null};
+
+function loadScript(url){return new Promise(function(ok,ko){var s=document.createElement("script");s.src=url;s.async=true;s.crossOrigin="anonymous";
+  s.onload=ok;s.onerror=function(){ko(new Error("load"))};document.head.appendChild(s)})}
+function scStatus(t){$("scan-status").textContent=t||""}
+function num(x){return parseFloat(String(x).replace(",","."))}
+function r1(x){return Math.round(x*10)/10}
+function compact(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"")}
+
+/* -- proposals: one per field, the most reliable source wins -- */
+function propose(k,v,src){if(v==null||v===""||(typeof v==="number"&&!isFinite(v)))return 0;
+  var cur=SC.props[k];if(cur&&SC_RANK[cur.src]>SC_RANK[src])return 0;
+  if(cur&&String(cur.v)===String(v))return 0;SC.props[k]={v:v,src:src};return 1}
+function fmtVal(k,v){
+  if(typeof v==="boolean")return T(v?"Yes":"No");
+  if(k==="type")return TYPE[v]?T(TYPE[v][1]):v;
+  if(k==="bt")return BT[v]?T(BT[v][1]):v;
+  if(k==="date")return fmtDate(v)||v;
+  return String(v)+(SC_UNIT[k]||"")}
+function renderFound(){var keys=Object.keys(SC.props),box=$("scan-found");box.hidden=!keys.length;if(!keys.length)return;
+  var order=CHAIR_KEYS.concat(["name","airline","flight","date","route","pnr"]);keys.sort(function(a,b){return order.indexOf(a)-order.indexOf(b)});
+  $("scan-list").innerHTML=keys.map(function(k){var p=SC.props[k],now=S[k];
+    var nowTxt=(now!=null&&now!==""&&now!==false&&String(now)!==String(p.v))?" · "+T("now: {v}",{v:fmtVal(k,now)}):"";
+    return'<li><label class="chk"><input type="checkbox" data-k2="'+k+'" checked><span><b>'+esc(T(SC_LABEL[k]||k))+'</b> <span data-noi18n>'+esc(fmtVal(k,p.v))+'</span>'+
+      '<small>'+esc(T(SC_SRC[p.src]))+esc(nowTxt)+'</small></span></label></li>'}).join("")}
+
+/* -- catalogue -- */
+function catalog(){return window.FREEVEL_CHAIRS||[]}
+function fromModel(m,src){var n=0;["type","weight","l","w","h","fold","fl","fw","fh","bt","bn","wh","brem","bsw"].forEach(function(k){if(m[k]!=null)n+=propose(k,m[k],"catalog")});
+  n+=propose("brand",m.brand,src||"catalog");n+=propose("model",m.model,src||"catalog");return n}
+function matchText(text){var c=compact(text),n=0,hit=null;
+  catalog().some(function(m){if((m.match||[]).some(function(x){return x&&c.indexOf(compact(x))>=0})){hit=m;return true}});
+  if(hit){n+=fromModel(hit,"label");return{n:n,model:hit}}
+  BRANDS.some(function(b){var re=new RegExp("(^|[^a-z])"+b.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^a-z]|$)","i");
+    if(re.test(text)){n+=propose("brand",b==="Kuschall"?"Küschall":b,"label");return true}});
+  return{n:n,model:null}}
+
+/* -- barcode text → data -- */
+function gs1(t){var s=String(t).replace(/^\][A-Za-z]\d/,"").replace(/^\x1d/,""),o={};
+  if(/^\(01\)/.test(s)){s.replace(/\((\d{2,4})\)([^(]*)/g,function(_,ai,v){o[ai]=v.trim()});return o["01"]?o:null}
+  if(/^\d{13}$/.test(s))return{"01":"0"+s};if(/^\d{14}$/.test(s))return{"01":s};
+  if(!/^01\d{14}/.test(s))return null;o["01"]=s.substr(2,14);var r=s.slice(16),fixed={"11":6,"13":6,"15":6,"17":6};
+  while(r.length>=2){var ai=r.substr(0,2);
+    if(fixed[ai]){o[ai]=r.substr(2,6);r=r.slice(8)}
+    else if(ai==="10"||ai==="21"){var e=r.indexOf("\x1d",2);o[ai]=r.slice(2,e<0?undefined:e);r=e<0?"":r.slice(e+1)}
+    else break}
+  return o}
+function julian(d){d=parseInt(d,10);if(!(d>=1&&d<=366))return"";var now=new Date(),y=now.getFullYear();
+  var dt=new Date(Date.UTC(y,0,d));if(dt<new Date(now.getTime()-60*864e5))dt=new Date(Date.UTC(y+1,0,d));return dt.toISOString().slice(0,10)}
+function bcbp(t){t=String(t);if(!/^M[1-9]/.test(t)||t.length<58)return null;
+  var legs=+t[1],nm=t.substr(2,20).trim(),out={name:nm,legs:[]},pos=23;
+  for(var i=0;i<legs&&pos+37<=t.length;i++){var L=t.substr(pos,37); /* PNR 7, from 3, to 3, carrier 3, flight 5, day 3, class 1, seat 4, seq 5, status 1, size of the variable part 2 (hex) */
+    out.legs.push({pnr:L.substr(0,7).trim(),from:L.substr(7,3),to:L.substr(10,3),carrier:L.substr(13,3).trim(),flight:L.substr(16,5).trim().replace(/^0+/,""),day:L.substr(21,3)});
+    var vs=parseInt(L.substr(35,2),16);pos+=37+(isNaN(vs)?0:vs)}
+  return out.legs.length?out:null}
+function fromPass(p){var a=p.legs[0],z=p.legs[p.legs.length-1],n=0;
+  var parts=p.name.split("/"),given=(parts[1]||"").replace(/\s+(MR|MRS|MS|MISS|MSTR|DR)$/i,""),nm=parts.length>1?(given+" "+parts[0]):p.name;
+  nm=nm.toLowerCase().trim().replace(/(^|[\s'-])\S/g,function(c){return c.toUpperCase()});
+  if(!S.name)n+=propose("name",nm,"pass");
+  n+=propose("airline",AIRLINES[a.carrier]||a.carrier,"pass");n+=propose("flight",a.carrier+" "+a.flight,"pass");
+  n+=propose("date",julian(a.day),"pass");n+=propose("route",[a.from].concat(p.legs.map(function(l){return l.to})).join(" → "),"pass");
+  if(a.pnr)n+=propose("pnr",a.pnr.toUpperCase(),"pass");return n}
+function stickerData(t){var m=/[#&?]chair=([A-Za-z0-9_-]+)/.exec(String(t));return m?m[1]:null}
+function fromSticker(b64){try{var s=atob(b64.replace(/-/g,"+").replace(/_/g,"/")),bytes=new Uint8Array(s.length);for(var i=0;i<s.length;i++)bytes[i]=s.charCodeAt(i);
+    var o=JSON.parse(new TextDecoder().decode(bytes)),n=0;if(!o||o.v!==1)return 0;
+    CHAIR_KEYS.forEach(function(k){if(o[k]!=null&&o[k]!=="")n+=propose(k,o[k],"sticker")});return n}catch(e){return 0}}
+
+function handleCode(text){if(!text||SC.seen[text])return;SC.seen[text]=1;var n=0,kind="",msgTxt="";
+  var st=stickerData(text),pass=!st&&bcbp(text),g=!st&&!pass&&gs1(text);
+  if(st){n=fromSticker(st);kind="sticker";msgTxt=n?T("FreeVel QR sticker read: {n} details found.",{n:n}):T("This FreeVel QR code could not be read.")}
+  else if(pass){n=fromPass(pass);kind="pass";msgTxt=T("Boarding pass read: flight details found.")}
+  else if(g){kind="udi";var gt=g["01"],m=null;
+    catalog().some(function(x){if((x.gtin||[]).indexOf(gt)>=0){m=x;return true}});
+    if(g["21"])n+=propose("sn",g["21"],"udi");
+    if(m){n+=fromModel(m,"udi");msgTxt=T("Wheelchair label read: {m}.",{m:m.brand+" "+m.model})}
+    else msgTxt=T("Label code read (GTIN {g}), but this model is not in the FreeVel catalogue yet. Press \"Read the text on the label\" to read make, model and data.",{g:gt})+(g["21"]?" "+T("Serial number found."):"")}
+  else{var r=matchText(text);n=r.n;kind="text";msgTxt=r.model?T("Recognised: {m}.",{m:r.model.brand+" "+r.model.model}):n?T("Make recognised."):T("Code read, but it holds no wheelchair data. Try the label text.")}
+  if(window.FV_track)FV_track("smart_scan_found",{kind:kind});
+  scStatus(msgTxt);renderFound();if(n&&navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}
+
+/* -- label text (OCR) → data -- */
+function parseLabel(txt){var t=String(txt).replace(/\r/g,""),n=0,m;
+  var wh=null,v=null,ah=null;
+  if((m=/(\d{2,4}(?:[.,]\d+)?)\s*W\s?h\b/i.exec(t)))wh=num(m[1]);
+  if((m=/(\d{1,3}(?:[.,]\d+)?)\s*V(?:DC|olt)?\b/i.exec(t)))v=num(m[1]);
+  if((m=/(\d{1,3}(?:[.,]\d+)?)\s*A\s?h\b/i.exec(t)))ah=num(m[1]);
+  if(!wh&&v&&ah&&v<=60&&ah<=300)wh=Math.round(v*ah);
+  if(wh&&wh>=10&&wh<=5000)n+=propose("wh",r1(wh),"label");
+  if(/li[\s-]?ion|lithium|litio|li-?po|lifepo|li-?mn|\bli\b/i.test(t))n+=propose("bt","li","label");
+  else if(/\bagm\b/i.test(t))n+=propose("bt","agm","label");
+  else if(/\bgel\b/i.test(t))n+=propose("bt","gel","label");
+  else if(/spillable|flooded|wet cell/i.test(t)&&!/non[\s-]?spillable/i.test(t))n+=propose("bt","wet","label");
+  /* weight: a "kg" value on a line that is not the maximum user weight */
+  t.split("\n").some(function(line){if(/max|user|utente|load|carico|portata|persona|person|benutzer|patient/i.test(line))return false;
+    var k=/(\d{1,3}(?:[.,]\d)?)\s*kg\b/i.exec(line);if(k){var w=num(k[1]);if(w>=4&&w<=300){n+=propose("weight",r1(w),"label");return true}}return false});
+  /* size: L x W x H in cm or mm (EN 12184 labels list length, width, height) */
+  if((m=/(\d{2,4}(?:[.,]\d)?)\s*[x×*]\s*(\d{2,4}(?:[.,]\d)?)\s*[x×*]\s*(\d{2,4}(?:[.,]\d)?)\s*(mm|cm)?/i.exec(t))){
+    var f=(m[4]||"").toLowerCase()==="mm"||num(m[1])>300?0.1:1,d=[num(m[1])*f,num(m[2])*f,num(m[3])*f].map(Math.round);
+    if(d.every(function(x){return x>=20&&x<=250})){n+=propose("l",d[0],"label");n+=propose("w",d[1],"label");n+=propose("h",d[2],"label")}}
+  if((m=/(?:\bSN\b|S\/N|serial(?:\s*(?:no|number|nr))?|seriennummer|matricola|n(?:umero)?\.?\s*(?:di\s*)?serie)\s*[:#.]?\s*([A-Z0-9][A-Z0-9-]{4,24})/i.exec(t)))n+=propose("sn",m[1].toUpperCase(),"label");
+  if((m=/(?:model(?:l?o)?|modell|type|typ|tipo)\s*[:.]\s*([^\n]{2,40})/i.exec(t)))n+=propose("model",m[1].trim().replace(/\s{2,}/g," "),"label");
+  n+=matchText(t).n;return n}
+
+/* -- reading pixels -- */
+function frameCanvas(src,max){var w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height;if(!w||!h)return null;
+  var k=Math.min(1,(max||1600)/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext("2d").drawImage(src,0,0,c.width,c.height);return c}
+function zxReady(){if(SC.zx)return Promise.resolve(SC.zx);
+  return(window.ZXing?Promise.resolve():loadScript(ZXING_URL)).then(function(){var Z=window.ZXing,h=new Map();
+    h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.QR_CODE,Z.BarcodeFormat.DATA_MATRIX,Z.BarcodeFormat.AZTEC,Z.BarcodeFormat.PDF_417,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.EAN_13]);
+    h.set(Z.DecodeHintType.TRY_HARDER,true);var r=new Z.MultiFormatReader();r.setHints(h);SC.zx=r;return r})}
+function detReady(){if(SC.det!==null)return Promise.resolve(SC.det);
+  if(!("BarcodeDetector" in window)){SC.det=false;return Promise.resolve(false)}
+  return BarcodeDetector.getSupportedFormats().then(function(f){var want=["qr_code","data_matrix","aztec","pdf417","code_128","ean_13"].filter(function(x){return f.indexOf(x)>=0});
+    SC.det=want.length>=3?new BarcodeDetector({formats:want}):false;return SC.det}).catch(function(){SC.det=false;return false})}
+function decode(src){return detReady().then(function(d){
+  if(d)return d.detect(src).then(function(r){return r.map(function(x){return x.rawValue})});
+  return zxReady().then(function(zx){var c=src.tagName==="CANVAS"?src:frameCanvas(src,1280);if(!c)return[];var Z=window.ZXing;
+    try{var res=zx.decodeWithState(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c))));return[res.getText()]}catch(e){return[]}})})}
+function ocr(canvas){scStatus(T("Reading the text on the label… The first time it can take a few seconds."));
+  var p=SC.ocr||(SC.ocr=(window.Tesseract?Promise.resolve():loadScript(TESS_URL)).then(function(){return Tesseract.createWorker("eng")}));
+  p.catch(function(){SC.ocr=null});
+  return p.then(function(w){return w.recognize(canvas)}).then(function(r){return(r&&r.data&&r.data.text)||""})}
+function readStill(c){if(!c)return;SC.busy=true;
+  decode(c).then(function(codes){codes.forEach(handleCode)}).catch(function(){}).then(function(){
+    if(SC.mode==="trip")return;
+    return ocr(c).then(function(txt){var n=parseLabel(txt);renderFound();
+      scStatus(n?T("Label read: {n} details found. Check them below.",{n:n}):T("No useful data found in this photo. Get closer, avoid reflections and try again."));
+      if(window.FV_track)FV_track("smart_scan_found",{kind:"ocr"})})})
+  .catch(function(){scStatus(T("Text reading is not available right now (no connection?). You can still type the data in the form."))})
+  .then(function(){SC.busy=false})}
+
+/* -- camera -- */
+function camStop(){clearInterval(SC.timer);SC.timer=0;if(SC.stream){SC.stream.getTracks().forEach(function(t){t.stop()});SC.stream=null}
+  var v=$("scan-video");if(v)v.srcObject=null;$("scan-cam").hidden=true;$("scan-shot").hidden=true}
+function camStart(){var md=navigator.mediaDevices;
+  if(!md||!md.getUserMedia){scStatus(T("This browser cannot open the camera. Use a photo instead."));return}
+  scStatus(T("Opening the camera…"));
+  md.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false}).then(function(st){
+    if(!$("scan-dlg").open){st.getTracks().forEach(function(t){t.stop()});return}
+    SC.stream=st;var v=$("scan-video");v.srcObject=st;v.play().catch(function(){});
+    $("scan-cam").hidden=false;$("scan-shot").hidden=SC.mode==="trip";
+    scStatus(SC.mode==="trip"?T("Frame the barcode on your boarding pass."):T("Frame a barcode or QR code: it is read by itself. For the battery or data label, press \"Read the text on the label\"."));
+    SC.timer=setInterval(function(){if(SC.busy||!v.videoWidth)return;SC.busy=true;
+      decode(v).then(function(codes){codes.forEach(handleCode)}).catch(function(){}).then(function(){SC.busy=false})},450)})
+  .catch(function(){scStatus(T("The camera is blocked or not available. Allow it in the browser settings, or use a photo."))})}
+
+function scanOpen(mode,noCam){var d=$("scan-dlg");if(!d)return;SC.mode=mode==="trip"?"trip":"chair";SC.props={};SC.seen={};
+  $("scan-t").textContent=T(SC.mode==="trip"?"Scan your boarding pass":"Smart scan");
+  $("scan-hint").textContent=SC.mode==="trip"?T("Paper or in the airline app: FreeVel reads name, booking ref, route, flight and date."):
+    T("Point the camera at the wheelchair label (usually under the seat or on the frame), at the battery label, or at your FreeVel QR sticker.");
+  renderFound();scStatus("");
+  if(typeof d.showModal==="function")d.showModal();else d.setAttribute("open","");
+  if(window.FV_track)FV_track("smart_scan_open",{mode:SC.mode});
+  if(!noCam)camStart()}
+function scanClose(){camStop();var d=$("scan-dlg");if(d.open){if(typeof d.close==="function")d.close();else d.removeAttribute("open")}}
+function scanApply(){var n=0;[].forEach.call(document.querySelectorAll("#scan-list input[data-k2]"),function(i){if(!i.checked)return;
+    var k=i.dataset.k2,p=SC.props[k];if(!p)return;S[k]=typeof p.v==="boolean"?p.v:String(p.v);n++});
+  if(!n){scStatus(T("Nothing selected."));return}
+  persist();fill();renderAll();if(window.FV_track)FV_track("smart_scan_apply",{fields:n});
+  scanClose();if(SC.mode==="trip")openTrip(false);
+  msgSaved(T("{n} details saved. Check the rest of the form.",{n:n}))}
+function msgSaved(t){var m=$("msg");if(m)m.textContent=t;var el=document.createElement("div");el.className="scan-toast";el.setAttribute("role","status");el.textContent=t;
+  document.body.appendChild(el);setTimeout(function(){el.remove()},4200)}
+
+(function(){var d=$("scan-dlg");if(!d)return;
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-scan]");if(b){e.preventDefault();scanOpen(b.dataset.scan)}});
+  $("scan-x").onclick=scanClose;d.addEventListener("close",camStop);d.addEventListener("cancel",camStop);
+  $("scan-shot").onclick=function(){if(SC.busy){scStatus(T("One moment, still reading…"));return}readStill(frameCanvas($("scan-video"),2000))};
+  $("scan-file").onchange=function(){var f=this.files&&this.files[0];this.value="";if(!f)return;
+    var img=new Image(),u=URL.createObjectURL(f);img.onload=function(){var c=frameCanvas(img,2000);URL.revokeObjectURL(u);readStill(c)};
+    img.onerror=function(){URL.revokeObjectURL(u);scStatus(T("This image could not be opened."))};img.src=u};
+  $("scan-apply").onclick=scanApply;
+  /* opened from a FreeVel QR sticker with the phone's own camera (see the script in <head>) */
+  var pending=null;try{pending=sessionStorage.getItem("fv_chair_import");sessionStorage.removeItem("fv_chair_import")}catch(e){}
+  if(pending)setTimeout(function(){scanOpen("chair",true);
+    var n=fromSticker(pending);scStatus(n?T("FreeVel QR sticker read: {n} details found.",{n:n}):T("This FreeVel QR code could not be read."));renderFound()},300)})();
+
+/* -- FreeVel QR sticker for the wheelchair: technical data only, never name, contacts or health details -- */
+function stickerUrl(){var o={v:1};CHAIR_KEYS.forEach(function(k){var x=S[k];if(x!=null&&x!==""&&x!==false)o[k]=x});
+  var b=new TextEncoder().encode(JSON.stringify(o)),s="";for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
+  return location.origin+location.pathname+"#chair="+btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+(function(){var b=$("chair-qr-btn"),box=$("chair-qr");if(!b||!box)return;
+  function hide(){box.hidden=true;box.innerHTML="";b.setAttribute("aria-expanded","false")}
+  b.addEventListener("click",function(){if(!box.hidden){hide();return}
+    var c=qrCanvas(stickerUrl(),Math.max(180,Math.min(320,(box.parentNode.clientWidth||300)-32)));
+    if(!c){msg(T("The QR code could not be created. Download the PDF instead."));return}
+    c.setAttribute("role","img");c.setAttribute("aria-label",T("QR sticker for the wheelchair"));
+    box.innerHTML="";box.appendChild(c);
+    box.insertAdjacentHTML("beforeend","<span>"+esc(T("Print it and stick it on the frame. Next time, scan it with your phone camera and the wheelchair data is filled in by itself. It holds only the wheelchair's technical data: no name, contacts or assistance needs."))+"</span>"+
+      '<button class="btn small" type="button" id="chair-qr-print">'+esc(T("Print the sticker"))+'</button>');
+    $("chair-qr-print").onclick=function(){var w=window.open("","_blank");if(!w)return;
+      w.document.write('<!DOCTYPE html><title>FreeVel</title><body style="font-family:sans-serif;text-align:center;margin:24px"><div style="display:inline-block;border:2px dashed #999;padding:14px;border-radius:12px"><img src="'+c.toDataURL()+'" style="width:5cm;height:5cm;image-rendering:pixelated"><p style="margin:6px 0 0;font-weight:700">FreeVel · '+esc([S.brand,S.model].filter(Boolean).join(" ")||T("Wheelchair"))+'</p><p style="margin:2px 0 0;font-size:11px">'+esc(T("Scan me to fill in the wheelchair data"))+'</p></div><script>onload=function(){print()}<\/script>');w.document.close()};
+    box.hidden=false;b.setAttribute("aria-expanded","true");if(window.FV_track)FV_track("chair_sticker_qr",{});
+    try{box.scrollIntoView({block:"nearest"})}catch(e){}});
+  window.addEventListener("fv:lang",hide);window.addEventListener("hashchange",hide)})();
 
 /* ---------- home: easy sign-up box ----------
    Uses the same account code as the sign-in box on My profile (registraUtente / loginUtente):
@@ -3597,7 +4016,7 @@ function cSave(){save(CKEY,CD)}
 function cFill(){cInputs.forEach(function(el){var v=CD[el.dataset.c];if(el.type==="checkbox")el.checked=!!v;else el.value=v==null?"":v});
   [["c-parts","parts"],["c-req","req"]].forEach(function(x){var arr=CD[x[1]];[].forEach.call($(x[0]).querySelectorAll("input"),function(i){if(Array.isArray(arr))i.checked=arr.indexOf(i.value)>=0})});
   [].forEach.call(document.querySelectorAll('input[name="cuse"]'),function(r){r.checked=r.value===CD.use})}
-function cOpen(){var seed={airline:S.airline,flight:S.flight,date:S.date,route:S.route,pnr:S.pnr,recv:S.date,phone:S.phone};
+function cOpen(){var seed={airline:S.airline,flight:S.flight,date:S.date,route:S.route,pnr:S.pnr,recv:S.date,phone:S.phone,sn:S.sn};
   var ch=false;for(var k in seed){if(!CD[k]&&seed[k]){CD[k]=seed[k];ch=true}}if(ch)cSave();cFill();cRender()}
 cInputs.forEach(function(el){el.addEventListener(el.type==="checkbox"||el.tagName==="SELECT"?"change":"input",function(){
   var v=el.type==="checkbox"?el.checked:el.value;if(el.dataset.c==="pnr"||el.dataset.c==="pir")v=String(v).toUpperCase();CD[el.dataset.c]=v;cSave();cRender()})});
