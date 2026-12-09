@@ -801,6 +801,9 @@ a.doc-tile{text-decoration:none}
 .stride{display:grid;gap:8px;border:1.5px solid var(--info);background:var(--info-soft)}
 .card-page>.stride{grid-area:stride}
 .trip-edit{margin-bottom:18px}
+.fb-cta.stride-cta{margin-top:16px}
+.fb-cta.stride-cta .fb-cta-ic{background:var(--info-soft);color:var(--info)}
+.fb-cta .stride-by{font-size:13px;margin-top:4px}
 .stride h2,.stride h3{margin:0;font-size:19px;line-height:1.25}
 .stride p{margin:0;font-size:15px}
 .stride .btn{justify-self:start}
@@ -1262,16 +1265,6 @@ nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shado
 
 
 
-  <div class="split home-trip">
-    <div class="stack">
-      <section class="panel stride" id="stride-home" aria-labelledby="t-stride-home">
-        <span class="pill" style="justify-self:start">Partner</span>
-        <h3 id="t-stride-home">Is your flight delayed or cancelled?</h3>
-        <p>Stride follows your flight and, if something goes wrong, prepares the fix for you to approve with one tap. The first rescue is free.</p>
-        <a class="btn" data-partner="stride" data-place="home" href="https://uni-project-omega.vercel.app/" target="_blank" rel="noopener sponsored"><span>Protect your flight free with Stride</span> <span aria-hidden="true">→</span></a>
-        <p class="stride-by">FreeVel partner: if you use Stride from this link, we may receive a commission.</p>
-      </section>
-    </div>
 
   </div>
 
@@ -1309,6 +1302,16 @@ nav.tabs a[aria-current="page"] .tab-ic{background:var(--c);color:#fff;box-shado
       <p>Tell us what would make FreeVel easier for you.</p>
     </div>
     <a class="btn sign fb-cta-btn" href="#feedback">Share your feedback <span aria-hidden="true">→</span></a>
+  </div>
+  <!-- Partner Stride (team 15): same box as the feedback one, direct link with ref/utm (placement "home") -->
+  <div class="fb-cta stride-cta" aria-labelledby="t-stride-home">
+    <span class="fb-cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5 21 7.5c.9-.3 1.4.8.6 1.3L6.5 17.5 3 15.5Z"/><path d="m9 11-3-4 2-.6 5 2.6"/></svg></span>
+    <div class="fb-cta-t">
+      <h2 id="t-stride-home">Is your flight delayed or cancelled?</h2>
+      <p>Stride follows your flight and, if something goes wrong, prepares the fix for you to approve with one tap. The first rescue is free.</p>
+      <p class="stride-by">FreeVel partner: if you use Stride from this link, we may receive a commission.</p>
+    </div>
+    <a class="btn sign fb-cta-btn" data-partner="stride" data-place="home" href="https://uni-project-omega.vercel.app/" target="_blank" rel="noopener sponsored"><span>Protect your flight free with Stride</span> <span aria-hidden="true">→</span></a>
   </div>
 </section>
 
