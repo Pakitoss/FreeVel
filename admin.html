@@ -571,6 +571,22 @@ function visSection(weeks){var V=A.vis,h='<div class="a-sec"><h2>Visite al sito 
     '<div class="panel sec"><h3>Campagne (link con utm)</h3>'+(camp.length?'<table><thead><tr><th>Campagna</th><th>Fonte</th><th>Visite</th><th>Ultima</th></tr></thead><tbody>'+camp.map(function(c){return'<tr><td>'+esc(c.campaign)+'</td><td>'+esc([c.source,c.medium].filter(Boolean).join(" / "))+'</td><td class="mono">'+c.visits+'</td><td class="mono">'+new Date(c.last).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</td></tr>'}).join("")+'</tbody></table>':'<p class="muted">Nessuna visita da link con utm_campaign nel periodo.</p>')+'</div>'+
     '<div class="panel sec"><h3>Dispositivi</h3>'+((V.devices||[]).length?bars(V.devices.map(function(r){return[DEVV[r.device]||r.device,r.visits]})):'<p class="muted">Ancora nessun dato.</p>')+'</div></div>';
   return h}
+/* Partner Stride (team 15): we get 20% of what referred travellers pay in their first 12 months.
+   We count views and clicks of the boxes; sign-ups and payments come from Stride's monthly report. */
+var PLACE={scheda:"Scheda (dopo il PDF)",home:"Home (viaggio salvato)",transfer:"Transfer (richiesta inviata)"};
+function partnerSection(D,weeks){var h='<div class="a-sec"><h2>Partner Stride <span class="a-src">Contatore anonimo</span></h2><span class="muted">Commissione 20% sui pagamenti dei primi 12 mesi</span></div>';
+  if(!D||!D.totals)return h+'<div class="panel setup"><b>Il contatore dei partner non è ancora attivo sul database.</b><p class="muted" style="margin:0">Esegui <span class="mono">supabase/partner_clicks.sql</span> nel SQL Editor di Supabase (una volta sola).</p></div>';
+  var t=D.totals,sh=+t.shown||0,cl=+t.clicks||0,wm=D.weekly||{},bp=D.by_placement||[];
+  h+='<p class="muted" style="margin:-4px 0 12px">Conta quante volte il riquadro Stride è comparso sullo schermo e quante volte è stato cliccato, senza cookie né identificativi. Registrazioni e pagamenti dei clienti con <span class="mono">ref=freevel</span> li conta Stride: confrontali con questi clic nel resoconto mensile.</p>'+
+    '<div class="kpis">'+
+    '<div class="panel kpi"><span>Clic verso Stride</span><b>'+cl+'</b><small>'+(t.last_click?'ultimo '+new Date(t.last_click).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):'ancora nessuno')+'</small></div>'+
+    '<div class="panel kpi"><span>Riquadro visto</span><b>'+sh+'</b><small>'+(sh?nf(100*cl/sh,"pct"):'–')+' di clic (CTR)</small></div></div>';
+  var cw=weeks.map(function(w){return wm[w]?+wm[w].clicks:0}),sw=weeks.map(function(w){return wm[w]?+wm[w].shown:0});
+  h+='<div class="charts">'+chart(weeks,cw,{title:"Clic verso Stride a settimana"})+
+    chart(weeks,sw.map(function(s,i){return s?100*cw[i]/s:null}),{title:"CTR del riquadro Stride",fmt:"pct",line:true,note:"Clic / volte in cui il riquadro è comparso",extra:sw.map(function(s,i){return s?cw[i]+" clic su "+s:"nessuna visualizzazione"})})+'</div>';
+  h+='<div class="panel sec" style="margin-top:14px"><h3>Per posizione (periodo scelto)</h3>'+(bp.length?'<table><thead><tr><th>Posizione</th><th>utm_campaign</th><th>Visto</th><th>Clic</th><th>CTR</th></tr></thead><tbody>'+
+    bp.map(function(r){return'<tr><td>'+esc(PLACE[r.placement]||r.placement)+'</td><td class="mono">'+esc(r.placement)+'</td><td class="mono">'+r.shown+'</td><td class="mono">'+r.clicks+'</td><td class="mono">'+(+r.shown?Math.round(100*r.clicks/r.shown)+'%':'–')+'</td></tr>'}).join("")+'</tbody></table>':'<p class="muted">Ancora nessun dato nel periodo.</p>')+'</div>';
+  return h}
 function paySection(P,weeks){if(!P||!P.totals)return"";var t=P.totals,sh=+t.shown||0,cl=+t.clicks||0,sk=+t.skips||0,wm=P.weekly||{};
   var eur=function(x){return(+x).toLocaleString("it-IT",{style:"currency",currency:"EUR"})};
   var h='<div class="a-sec"><h2>Test “Paga la scheda”</h2><span class="muted">Nessun pagamento reale: il clic viene contato e la scheda è gratis</span></div>';
@@ -599,13 +615,15 @@ async function loadAn(){
     sb.rpc("admin_protection_weekly",{weeks:A.weeks}),
     sb.functions.invoke("admin-ga",{body:{weeks:A.weeks}}).catch(function(e){return{error:e}}),
     sb.rpc("admin_visits",{days:A.weeks*7}),
-    sb.rpc("sheet_payment_stats",{weeks:A.weeks})]);
+    sb.rpc("sheet_payment_stats",{weeks:A.weeks}),
+    sb.rpc("admin_partner_clicks",{weeks:A.weeks})]);
   A.err={};
   A.sb={users:r[0].data||[],sheets:r[1].data||[],fb:r[2].data||[],req:r[3].data||[]};
   if(r[0].error||r[1].error||r[2].error)A.err.sb=true;
   A.prot=r[4].error?null:(r[4].data||[]);if(r[4].error)A.err.prot=true;
   A.vis=r[6].error?null:r[6].data;if(r[6].error)A.err.vis=true;
   A.pay=r[7].error?null:r[7].data;if(r[7].error)A.err.pay=true;
+  A.par=r[8].error?null:r[8].data;
   var g=r[5];A.ga=null;
   if(g.error)A.err.ga={kind:"not_deployed",msg:(g.error&&g.error.message)||""};
   else if(g.data&&g.data.error)A.err.ga={kind:g.data.error,msg:g.data.message||""};
@@ -622,6 +640,8 @@ function renderAn(){
   /* ----- "Pay for the card" fake door (Supabase, sheet_payment_test): first, it is the test running now ----- */
   h+=paySection(A.pay,weeks);
   if(A.err.pay)h+='<div class="a-sec"><h2>Test “Paga la scheda”</h2></div><p class="muted">Per vedere il contatore esegui <span class="mono">supabase/sheet_payment.sql</span> nel SQL Editor di Supabase.</p>';
+  /* ----- Partner Stride (referral, partner_clicks) ----- */
+  h+=partnerSection(A.par,weeks);
   /* ----- Supabase ----- */
   h+='<div class="a-sec"><h2>Utenti e attività su FreeVel <span class="a-src">Supabase</span></h2><span class="muted">Dati esatti dal database</span></div>';
   if(A.err.sb)h+=setupHint();
