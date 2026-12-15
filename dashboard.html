@@ -215,7 +215,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--field) 70%,transparent)}
   <section>
     <div class="head"><h1>Come sta andando FreeVel</h1>
       <div class="toolbar" style="margin:0;align-items:center">
-        <span class="live"><i></i>Si aggiorna da sola ogni minuto</span>
+        <span class="live"><i></i>Dati aggiornati all'apertura della pagina</span>
         <div class="seg" id="a-weeks" role="group" aria-label="Periodo">
           <button type="button" data-w="8" aria-pressed="false">8 settimane</button>
           <button type="button" data-w="12" aria-pressed="true">12 settimane</button>
@@ -367,7 +367,6 @@ function render(){
   $("abody").innerHTML=h}
 
 $("a-weeks").addEventListener("click",function(e){var b=e.target.closest("[data-w]");if(!b)return;A.weeks=+b.dataset.w;load()});
-setInterval(function(){if(!document.hidden)load()},60000);
 (function(){var tip=$("tip");
   document.addEventListener("mousemove",function(e){var t=e.target.closest&&e.target.closest("[data-tip]");
     if(!t){tip.hidden=true;return}tip.innerHTML=t.getAttribute("data-tip");tip.hidden=false;
